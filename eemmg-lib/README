@@ -1,35 +1,56 @@
 
 This directory contains the following subdirectories
-    ff       -- the ff library, part of QCDLoop (see http://qcdloop.fnal.gov/)
-    ql       -- the ql library, part of QCDLoop (see http://qcdloop.fnal.gov/)
-    src      -- PJFry library
-    eemmg5   -- e+e-mu+mu-gamma pentagons library
-    eemmgisr -- e+e-mu+mu-gamma ISR library (for tests)
+    ff          -- the ff library, part of QCDLoop (see http://qcdloop.fnal.gov/)
+    ql          -- the ql library, part of QCDLoop (see http://qcdloop.fnal.gov/)
+    src         -- PJFry library
+    eemmg5      -- e+e-mu+mu-gamma pentagons library, Re(|pentagons+boxes| x |tree|^+)
+    eemmgisr    -- e+e-mu+mu-gamma ISR library, |ISRloop| x |ISRtree|^+
+    eemmgisrfsr -- e+e-mu+mu-gamma library, |ISRloop| x |FSRtree|^+
+    eemmgmix    -- e+e-mu+mu-gamma library, |MIXloop| x |tree|^+
+                   (linked by PHOKHARA, but not called in version 10.0)
+    cernlib     -- static CERNLIB archives (mathlib, packlib, kernlib) linked by
+                   PHOKHARA; not used by the libraries in this directory
 
 The Makefile.inc contains compiler settings.
 You can edit it or use one of 3 predefined combinations:
-    Makefile.inc.gfortran --  gcc + gfortran
-    Makefile.inc.g77      --  gcc + g77
+    Makefile.inc.gfortran --  g++ + gfortran (identical to the default Makefile.inc)
+    Makefile.inc.g77      --  g++ + g77
     Makefile.inc.ifort    --  icpc + ifort
 
-For instance to use icpc + ifort one needs to replace constents of Makefile.inc
+For instance to use icpc + ifort one needs to replace contents of Makefile.inc
 with the contents of Makefile.inc.ifort
+Only the gfortran settings have been tested with a recent compiler (GCC 11.4).
+gfortran 10 and later need the -std=legacy flag, already included, to compile the
+ff library.
 
-After that, typing make should compile QCDLoop, PJFry, eemmg5 and eemmgisr libraries.
+After that, typing make should compile the QCDLoop, PJFry, eemmg5, eemmgisr,
+eemmgisrfsr and eemmgmix libraries.
 In addition two test programs are compiled test and demo. Their output can be compared
 with reference output test.log and demo.log to make sure that PJFry operates correctly.
+With recent gfortran the numbers agree, but some are printed with a different number
+of digits, and extra warnings appear (floating-point exception flags, missing FF
+message files, see below).
 
-By default recommended dynamic libraries (*.so) are compiled. In that case runtime
-environment should tell the loader where to find them.
-For instance by setting LD_LIBRARY_PATH variable to path to libraries.
+By default recommended dynamic libraries (*.so) are compiled. They are linked with
+an $ORIGIN rpath, so they find each other in this directory. PHOKHARA's Makefile
+stores the path of this directory in the phokhara executable, so LD_LIBRARY_PATH
+does not need to be set. Other programs linked against these libraries need either
+-Wl,-rpath,<path to this directory> at link time or LD_LIBRARY_PATH at run time.
+If the directory is moved, relink phokhara.
 
 If static libraries (*.a) are needed, one can uncomment the corresponding section
-of Makefile.inc. In that case dynamic libraries will not be built.
+of Makefile.inc. In that case dynamic libraries will not be built, and PHOKHARA's
+Makefile, which expects the dynamic libraries, will not work without changes.
 Linking with static libraries should include -lstdc++ when linking with FORTRAN compiler.
+Note that "make clean" deletes *.a files in this directory, but not those in cernlib/.
 
 The following FF message can appear:
-     ffopen: error: could not open /lscrm/yundin/.config/ff/fferr.dat
+     ffopen: error: could not open /home/<user>/.config/ff/fferr.dat
           adjust path in ffopen (ffinit_mine.f)
      fferr:  warning cannot open fferr.dat with error texts
-It can be either ignored or fixed by putting files ff/ffwarn.dat and ff/fferr.dat
-to $HOME/.config/ff or $HOME/ff
+It can be ignored. ffopen looks for fferr.dat and ffwarn.dat first in $HOME/ff
+(the path is written into ffinit_auto.f when make generates it from ff/ffinit_mine.f;
+the ffinit_auto.f shipped with the code points to /home/szymon/ff instead), then in
+$HOME/.config/ff. To fix it, copy the files to the second location:
+     mkdir -p ~/.config/ff
+     cp ff/fferr.dat ff/ffwarn.dat ~/.config/ff/
