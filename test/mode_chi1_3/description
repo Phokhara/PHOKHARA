@@ -1,0 +1,10 @@
+PHOKHARA. Mode: chic_1 production
+        Parameters: no-cuts, BES-III energy (3.77 GeV)
+        ph0=0
+        nlo=0
+        only ISR
+        chi_sw=2
+        be_r=0
+        vacuum polarization switch off
+        narrow resonances: J\psi
+        2000 events.

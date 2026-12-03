@@ -1,0 +1,226 @@
+This is pdfTeX, Version 3.14159265-2.6-1.40.16 (TeX Live 2015/Debian) (preloaded format=pdflatex 2020.5.27)  26 OCT 2020 09:33
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**phokhara10.0.tex
+(./phokhara10.0.tex
+LaTeX2e <2016/02/01>
+Babel <3.9q> and hyphenation patterns for 81 language(s) loaded.
+(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2014/09/29 v1.4h Standard LaTeX document class
+(/usr/share/texlive/texmf-dist/tex/latex/base/size12.clo
+File: size12.clo 2014/09/29 v1.4h Standard LaTeX file (size option)
+)
+\c@part=\count79
+\c@section=\count80
+\c@subsection=\count81
+\c@subsubsection=\count82
+\c@paragraph=\count83
+\c@subparagraph=\count84
+\c@figure=\count85
+\c@table=\count86
+\abovecaptionskip=\skip41
+\belowcaptionskip=\skip42
+\bibindent=\dimen102
+)
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/times.sty
+Package: times 2005/04/12 PSNFSS-v9.2a (SPQR) 
+)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/color.sty
+Package: color 2016/01/03 v1.1b Standard LaTeX Color (DPC)
+
+(/usr/share/texlive/texmf-dist/tex/latex/latexconfig/color.cfg
+File: color.cfg 2007/01/18 v1.5 color configuration of teTeX/TeXLive
+)
+Package color Info: Driver file: pdftex.def on input line 143.
+
+(/usr/share/texlive/texmf-dist/tex/latex/pdftex-def/pdftex.def
+File: pdftex.def 2011/05/27 v0.06d Graphics/color for pdfTeX
+
+(/usr/share/texlive/texmf-dist/tex/generic/oberdiek/infwarerr.sty
+Package: infwarerr 2010/04/08 v1.3 Providing info/warning/error messages (HO)
+)
+(/usr/share/texlive/texmf-dist/tex/generic/oberdiek/ltxcmds.sty
+Package: ltxcmds 2011/11/09 v1.22 LaTeX kernel commands for general use (HO)
+)
+\Gread@gobject=\count87
+))
+(./phokhara10.0.aux)
+\openout1 = `phokhara10.0.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 12.
+LaTeX Font Info:    ... okay on input line 12.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 12.
+LaTeX Font Info:    ... okay on input line 12.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 12.
+LaTeX Font Info:    ... okay on input line 12.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 12.
+LaTeX Font Info:    ... okay on input line 12.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 12.
+LaTeX Font Info:    ... okay on input line 12.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 12.
+LaTeX Font Info:    ... okay on input line 12.
+LaTeX Font Info:    Try loading font information for OT1+ptm on input line 12.
+ (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1ptm.fd
+File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
+) (/usr/share/texlive/texmf-dist/tex/context/base/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count88
+\scratchdimen=\dimen103
+\scratchbox=\box26
+\nofMPsegments=\count89
+\nofMParguments=\count90
+\everyMPshowfont=\toks14
+\MPscratchCnt=\count91
+\MPscratchDim=\dimen104
+\MPnumerator=\count92
+\makeMPintoPDFobject=\count93
+\everyMPtoPDFconversion=\toks15
+)
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 15.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <17.28> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 15.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10.95> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 20.
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <10.95> on input line 26.
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <8> on input line 26.
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <6> on input line 26.
+
+Overfull \hbox (21.87102pt too wide) in paragraph at lines 74--88
+[]\OT1/ptm/b/n/10.95 The Phokhara 10.0 ver-sion of (De-cem-ber 2018), pre-vi-ou
+sly dis-tributed, con-tains two bugs/omissions: 
+ []
+
+LaTeX Font Info:    Try loading font information for OMS+ptm on input line 88.
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/omsptm.fd
+File: omsptm.fd 
+)
+
+LaTeX Font Warning: Font shape `OMS/ptm/bx/n' undefined
+(Font)              using `OMS/ptm/m/n' instead
+(Font)              for symbol `textbullet' on input line 88.
+
+LaTeX Font Info:    Font shape `OMS/ptm/m/n' in size <10.95> not available
+(Font)              Font shape `OMS/cmsy/m/n' tried instead on input line 88.
+LaTeX Font Info:    Font shape `OMS/ptm/bx/n' in size <10.95> not available
+(Font)              Font shape `OMS/cmsy/m/n' tried instead on input line 88.
+[1
+
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}] [2]
+Overfull \hbox (2.76863pt too wide) in paragraph at lines 205--212
+[]\OT1/ptm/m/n/10.95 In the dis-tri-bu-tion PHOKHARA9.2 di-rect, res-o-nant pro
+-duc-tion of $\OML/cmm/m/it/10.95 ^^_[]$ \OT1/ptm/m/n/10.95 and $\OML/cmm/m/it/
+10.95 ^^_[]$ \OT1/ptm/m/n/10.95 in electron- positron
+ []
+
+LaTeX Font Info:    Try loading font information for OT1+pcr on input line 223.
+
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
+File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
+) [3]
+Overfull \hbox (3.33905pt too wide) in paragraph at lines 286--288
+[]\OT1/ptm/b/n/10.95 sub-directory eemmg-lib  \OT1/ptm/m/n/10.95 : con-tains li
+-braries rel-e-vant for NLO cor-rec-tions to $\OML/cmm/m/it/10.95 e[]e[] \OMS/c
+msy/m/n/10.95 ! \OML/cmm/m/it/10.95 ^^V[]^^V[]^^M$\OT1/ptm/m/n/10.95 . 
+ []
+
+[4]
+Overfull \hbox (2.50917pt too wide) in paragraph at lines 403--404
+[]\OT1/ptm/b/n/10.95 pion=11 and pion=12 \OT1/ptm/m/n/10.95 -- these modes work
+ only with the fol-low-ing setup of pa-ram-e-ters \OT1/pcr/m/n/10.95 ph0=0,
+ []
+
+[5]
+Overfull \hbox (32.87334pt too wide) in paragraph at lines 437--438
+[]\OT1/pcr/m/n/10.95 chi[]sw\OT1/ptm/m/n/10.95 : works only for pion=11 and pio
+n=12; Ra-dia-tive re-turn(chi[]sw=0), Chi pro-duc-tion(chi[]sw=1),
+ []
+
+
+Overfull \hbox (2.88199pt too wide) in paragraph at lines 438--439
+\OT1/ptm/m/n/10.95 ergy (=CMS-Energy/2) is smeared with Gaus-sian dis-tri-bu-ti
+on of the given vari-ance $\OT1/cmr/m/n/10.95 = \OML/cmm/m/it/10.95 beamres[]$ 
+
+ []
+
+[6]
+Overfull \hbox (17.24239pt too wide) in paragraph at lines 569--599
+\OT1/pcr/m/n/10.95 momenta(4,0:3) \OT1/ptm/m/n/10.95 is set to zero), the vir-t
+ual pho-ton con-vert-ing into hadrons, the $\OML/cmm/m/it/10.95 ^^Y[]\OT1/cmr/m
+/n/10.95 (\OML/cmm/m/it/10.95 ^^V[]; []; []; K[]; K[]\OT1/cmr/m/n/10.95 )$
+ []
+
+[7] [8]
+Underfull \hbox (badness 1142) in paragraph at lines 800--805
+[]\OT1/ptm/m/n/10.95 F. Jegerlehner, http://www-com.physik.hu-berlin.de/$\OMS/c
+msy/m/n/10.95 ^^X$\OT1/ptm/m/n/10.95 fjeger/alphaQED.uu (the ver-sion in-
+ []
+
+
+Underfull \hbox (badness 1248) in paragraph at lines 811--821
+[]\OT1/ptm/m/n/10.95 M. L[]uscher Comput.Phys.Commun.79:100-110,1994 [hep-lat/9
+309020]; F. James, Com-
+ []
+
+[9]
+Missing character: There is no Å in font ptmr7t!
+Missing character: There is no ¼ in font ptmr7t!
+
+Underfull \hbox (badness 7064) in paragraph at lines 863--869
+[]\OT1/ptm/m/n/10.95 H. Czy, J. H. K[]uhn and S. Tracz, Phys. Rev. D \OT1/ptm/b
+/n/10.95 90 \OT1/ptm/m/n/10.95 (2014) no.11, 114021
+ []
+
+
+Underfull \hbox (badness 7186) in paragraph at lines 880--886
+[]\OT1/ptm/m/n/10.95 H. Czyz, J. H. K[]uhn and S. Tracz, Phys. Rev. D \OT1/ptm/
+b/n/10.95 94 \OT1/ptm/m/n/10.95 (2016) no.3, 034033
+ []
+
+Missing character: There is no Å in font ptmr7t!
+Missing character: There is no ¼ in font ptmr7t!
+
+Underfull \hbox (badness 1087) in paragraph at lines 896--972
+\OT1/ptm/m/n/10.95 (2003) 5219 [hep-ph/0310341]. H. Czy[]z, A. Grzeli[]nska, J.
+ H. K[]uhn and G. Ro-drigo,
+ []
+
+[10] (./phokhara10.0.aux)
+
+LaTeX Font Warning: Some font shapes were not available, defaults substituted.
+
+ ) 
+Here is how much of TeX's memory you used:
+ 1120 strings out of 493029
+ 14788 string characters out of 6136234
+ 75267 words of memory out of 5000000
+ 4687 multiletter control sequences out of 15000+600000
+ 17253 words of font info for 41 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 26i,6n,22p,405b,222s stack positions out of 5000i,500n,10000p,200000b,80000s
+{/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
+e/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/
+type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/a
+msfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts
+/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8
+.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><
+/usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/sh
+are/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/tex
+live/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-di
+st/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/
+urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri
+8a.pfb>
+Output written on phokhara10.0.pdf (10 pages, 184435 bytes).
+PDF statistics:
+ 98 PDF objects out of 1000 (max. 8388607)
+ 70 compressed objects within 1 object stream
+ 0 named destinations out of 1000 (max. 500000)
+ 1 words of extra memory for PDF output out of 10000 (max. 10000000)
+

@@ -1,0 +1,9 @@
+PHOKHARA. Mode: e+e- -> K+K- gamma
+        Parameters: no-cuts, BES-III energy (3.77 GeV)
+        ph0=1
+        nlo=1
+        only ISR
+        FF_kaon=1
+        vacuum polarization switch off
+        no narrow resonances
+        2000 events.

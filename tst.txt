@@ -1,0 +1,134 @@
+c*********************************************************************** 
+      real*8 function virt_muons(delta_2,qq)
+      include 'phokhara_10.0.inc'
+      real*8     ISR_Born,FSR_Born,ISRFSR_Born
+      real*8     virt_isr_fsr_box,virt_isr_fsr_penta,virt_triangle
+      real*8     Int_f1,Int_f,Int_f2,soft,ampLOm2
+      real*8     p1(0:3),p2(0:3),p3(0:3),p4(0:3),p5(0:3),q(4),rk1(4)
+      real*8     mle2,mlm2,s12,mu2,dps1,dps2,delta,vamp,delta_2,qq
+      complex*16 tree,loop,loop1,loop2,loop3,loop4,gammu(4,2,2)
+      complex*16 v1(2,2),v2(2,2),up1(2,2),up2(2,2),gam(4)
+      complex*16 gammu_ma(4,2,2),tree1
+      complex*16 cvac_qq,vacpol_and_nr
+      real*8 test, born_mu
+      integer    ip,eps
+      integer ic1,ic2,i1
+
+
+c--------------
+      q(1)   = momenta(5,0)
+      q(2)   = momenta(5,1)
+      q(3)   = momenta(5,2)
+      q(4)   = momenta(5,3)
+c
+
+      rk1(1)=momenta(3,0)
+      rk1(2)=momenta(3,1)
+      rk1(3)=momenta(3,2)
+      rk1(4)=momenta(3,3)
+c--------------
+      mu2=Sp
+      mle2=me**2
+      mlm2=mmu**2
+      eps=0
+c
+      call spinors(mmu,up1,up2,v1,v2)
+      call gam1(gam,gammu,gammu_ma,v1,v2,up1,up2,qq)
+      cvac_qq = vacpol_and_nr(qq)
+c
+      do ic1=1,2
+      do ic2=1,2
+
+        do i1=1,4
+         gam(i1)=gammu(i1,ic1,ic2)
+        enddo
+c
+      enddo
+      enddo
+
+c
+      dps1=(1.d0-qq/Sp)/(32.d0*pi*pi)
+      dps2=dSqrt(1.d0-4.d0*mmu*mmu/qq)/(32.d0*pi*pi)
+
+      do ip=0,3
+      p1(ip)=momenta(1,ip)
+      p2(ip)=momenta(2,ip)
+      p3(ip)=momenta(6,ip)
+      p4(ip)=momenta(7,ip)
+      p5(ip)=momenta(3,ip)
+      enddo
+
+
+
+
+
+      if(fsr.eq.0)then
+
+      call eemmgloopisr(loop,tree,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
+
+      ISR_Born = dreal(tree)
+      virt_isr_fsr_box = dreal(loop)
+
+      virt_muons = 0.25D0*dps1*dps2*(4*pi*alpha)**3*
+     &    (
+     &       (alpha/(2*pi))*virt_isr_fsr_box                            ! BOX ISR part
+     &    + Int_f1(delta_2)*ISR_Born                                    ! soft part 1hard 1 soft from electron line
+     &    + ISR_Born)                                                   ! ISR BORN
+
+      elseif(fsr.eq.1)then
+
+      call eemmgloopisr(loop,tree,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
+
+      ISR_Born = dreal(tree)
+      virt_isr_fsr_box = dreal(loop)
+
+      call eemmgloopisr(loop,tree,-p3,-p4,-p1,-p2,p5,mlm2,mle2,mu2,eps)
+
+      FSR_Born = dreal(tree)
+      virt_isr_fsr_box = virt_isr_fsr_box + dreal(loop)
+
+
+      virt_muons = 0.25D0*dps1*dps2*(4*pi*alpha)**3*
+     &    (
+     &       (alpha/(2*pi))*virt_isr_fsr_box                            ! BOX ISR and FSR part
+     &    + Int_f1(delta_2)*ISR_Born                                    ! soft part 1hard 1 soft from electron line
+     &    + ISR_Born                                                    ! ISR BORN
+     &    + Int_f2(delta_2,qq)*FSR_Born                                 ! soft part 1hard 1 soft from muon line
+     &    + FSR_Born)                                                   ! FSR BORN
+      elseif(fsr.eq.2)then
+      soft = (Int_f1(delta_2)+2.d0*Int_f(delta_2)+Int_f2(delta_2,qq))
+c
+      call eemmgloopisr(loop1,tree1,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
+      call eemmgloopisr(loop2,tree,-p3,-p4,-p1,-p2,p5,mlm2,mle2,mu2,eps)
+      call eemmgloopisrfsr(loop3,tree,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
+      call eemmgloopisrfsr(loop4,tree,-p3,-p4,-p1,-p2,p5
+     & ,mlm2,mle2,mu2,eps)
+c
+c       virt_isr_fsr_box = dreal(loop1+loop2+loop3+loop4) ! version without vacpol - independent test of Born
+       virt_isr_fsr_box =
+     &   dreal(loop1)*cdabs(cvac_qq)**2       ! isr only
+     & + dreal(loop2)*cdabs(cvac_s)**2        ! fsr only
+     & + dreal(loop3)*dreal(cvac_qq*dconjg(cvac_s))                         ! fsr born * virt isr
+     & + dreal(loop4)*dreal(cvac_s*dconjg(cvac_qq))                         ! isr born * virt fsr
+c
+      virt_triangle = ampLOm2(qq,rk1,gam,gammu,gammu_ma,v1,v2,up1,up2,q)
+c
+      call eemmgloop5(loop,tree,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
+      virt_isr_fsr_penta = dreal(loop)
+c
+      ISRFSR_Born = dreal(tree)
+      ISRFSR_Born = born_mu(qq,rk1,gam,gammu,gammu_ma,v1,v2,up1,up2,q)
+c
+      virt_muons = 0.25D0*dps1*dps2*(4*pi*alpha)**3*
+     &    (
+     &       (alpha/(2.d0*pi))*virt_isr_fsr_box
+     &     + (alpha/(2.d0*pi))*virt_isr_fsr_penta
+     &     +  (alpha/(2.d0*pi))*virt_triangle
+     &     + soft*ISRFSR_Born
+     &     +                ISRFSR_Born)
+
+
+      endif
+c
+      return
+      end

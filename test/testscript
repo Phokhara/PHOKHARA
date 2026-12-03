@@ -1,0 +1,108 @@
+#!/bin/bash
+#==============================================================
+# This is the self-tester for the MC generator PHOKHARA.
+# The idea is to compare the previously generated "pure"
+# histograms for different channels/parameters,
+# with those, which are produced by that phokhara,
+# which you want to test.
+# 
+# Please supply the <phokhara> to be tested.
+#
+# Sample contents of the directory with this script:
+#
+#   .
+#   |-- phokhara
+#   |
+#   |-- mode_2pi2pi1
+#   |   |-- output
+#   |   |   `-- histograms_control.out
+#   |   |-- input_9.3.dat
+#   |   |-- const_and_model_paramall9.3.dat
+#   |   |-- phokhara_9.3.inc
+#   |   |-- seed.dat
+#   |
+#   |-- mode_2pi2pi2
+#   |   |-- output
+#   |   |   `-- histograms_control.out
+#   |   |-- input_9.3.dat
+#   |   |-- const_and_model_paramall9.3.dat
+#   |   |-- phokhara_9.3.inc
+#   |   |-- seed.dat
+#   |
+
+#
+#==============================================================
+
+echo "This is the self-tester for the MC generator PHOKHARA."
+ERRORS=0
+
+# -------------------
+# We want first to change to the directory, where the script is located
+SCRIPT_PATH=$0;
+cd `dirname ${SCRIPT_PATH}` > /dev/null
+SCRIPT_PATH=`pwd`;
+# -------------------
+
+MODES_EXIST=`ls ./mode* 2> /dev/null | wc -c`
+if [ $MODES_EXIST -gt 0 ];
+then 
+   if [ -f ./phokhara ];
+   then
+      for f in mode* ;
+      do
+         echo "Processing <"$f">"
+         if [ -f ./$f/description ];
+         then 
+            cat ./$f/description 
+         fi
+         rm -fr ./testfolder
+         mkdir ./testfolder
+         mkdir ./testfolder/output
+         cp ./phokhara ./testfolder
+         cp ./$f/input_10.0.dat ./$f/seed.dat  ./$f/const_and_model_paramall10.0.dat ./$f/phokhara_10.0.inc ./testfolder
+         cp ./$f/output/histograms_control.out ./testfolder/histo-sample.dat
+         cd ./testfolder
+         if (./phokhara 1> ./output/histograms_control.out 2> /dev/null) then
+              cp phokhara.out ./output/.
+            if (cmp -s -i 146 ./histo-sample.dat ./output/phokhara.out) then
+               echo "Result: passed."
+            else
+               echo "Result: failed. Histograms are different."
+               rm -fr ../fail.$f
+               mkdir ../fail.$f
+               cp ./histo-sample.dat ./output/phokhara.out ../fail.$f
+               echo "Please look into directory <fail."$f"> for a manual comparison."
+               ERRORS=`expr $ERRORS + 1`
+            fi
+         else
+            echo "Result: failed. PHOKHARA exited abnormally."
+            ERRORS=`expr $ERRORS + 1`
+         fi
+         echo "- -"
+         cd ..
+      done
+      rm -fr ./testfolder
+      echo "Done."
+   else
+      echo "Can not find file <phokhara>. Aborted."
+      ERRORS=`expr $ERRORS + 1`
+   fi
+else
+   echo "Can not find file folders with pure results <mode*>. Aborted."  $MODES_EXIST
+   ERRORS=`expr $ERRORS + 1`
+fi
+
+
+if [ $ERRORS -gt 0 ];
+then
+   echo "Some of tests failed."
+   echo "There were "$ERRORS" errors."
+   echo "Please see the above messages for the details."
+   echo "In case you are not able to fix the problem, please contact the developers."
+   echo "Thank you for passing these testruns!"
+else
+   echo "All tests passed. OK."
+   echo "Thank you for passing these testruns!"
+fi
+
+
