@@ -1,13 +1,13 @@
 
-# Makefile.inc for gcc + gfortran compilers
+# Makefile.inc for g++ + gfortran compilers
 
 CXX = g++
 F77 = gfortran
 
 # create dynamic libraries
 CXXFLAGS = -O2 -fPIC -DHAVE_CONFIG_H
-FFLAGS = -O2 -fPIC -ff2c
-LIB_LDFLAGS = -shared -Wl,-no-undefined -Wl,-export-dynamic
+FFLAGS = -O2 -fPIC -ff2c -std=legacy
+LIB_LDFLAGS = -shared -Wl,-no-undefined -Wl,-export-dynamic -Wl,-rpath,'$$ORIGIN'
 BIN_LDFLAGS = -Wl,-rpath=.
 LIBEXT=.so
 
