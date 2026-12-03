@@ -13,7 +13,7 @@ LIBEXT=.so
 
 # create static libraries
 #CXXFLAGS = -O2 -DHAVE_CONFIG_H
-#FFLAGS = -O2 -ff2c
+#FFLAGS = -O2 -ff2c -std=legacy
 #LIB_LDFLAGS = -Wl,-no-undefined -Wl,-export-dynamic
 #BIN_LDFLAGS = -lstdc++ -Wl,-Bstatic
 #LIBEXT=.a
