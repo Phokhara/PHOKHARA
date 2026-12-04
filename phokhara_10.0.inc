@@ -17,6 +17,8 @@ c ------------------------ Kaons commons  -------------------------
       real*8 coeff_rho_Kp(1000),coeff_om_Kp(1000),coeff_phi_Kp(1000),
      & mass_n_rho_Kp(1000),mass_n_om_Kp(1000),mass_n_phi_Kp(1000),
      & gam_n_rho_Kp(1000),gam_n_om_Kp(1000),gam_n_phi_Kp(1000)
+      integer ntab_Kp
+      parameter (ntab_Kp = 50000)
       real*8 tab_qq_Kp(80000)
       complex*16 tab_sum_rho_Kp(80000),tab_sum_om_Kp(80000),
      & tab_sum_phi_Kp(80000),KaonFormFactor_Sp

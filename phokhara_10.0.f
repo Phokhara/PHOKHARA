@@ -8237,18 +8237,12 @@ c **********************************************************************
       include 'phokhara_10.0.inc'       
       real*8 a,deltaqq,qq_min_Kp
       complex*16 sum_rho_Kp,sum_om_Kp,sum_phi_Kp,c_sum_rho_Kp,aaa
-      integer ii,jj
+      integer jj
 
-      if(pion.eq.6) then
-         qq_min_Kp = 4.d0*mKp**2
-         ii = 40000
-      endif
-      if(pion.eq.7) then
-         qq_min_Kp = 4.d0*mKn**2
-         ii = 40000
-      endif
+      if(pion.eq.6) qq_min_Kp = 4.d0*mKp**2
+      if(pion.eq.7) qq_min_Kp = 4.d0*mKn**2
 
-      deltaqq = ( 11.0002d0**2 - qq_min_Kp ) / dfloat(ii)
+      deltaqq = ( 11.0002d0**2 - qq_min_Kp ) / dfloat(ntab_Kp)
       jj = int ( ( a - qq_min_Kp ) / deltaqq )
 
       aaa = ( tab_sum_rho_Kp(jj+2) - tab_sum_rho_Kp(jj+1) )
@@ -8267,8 +8261,8 @@ c **********************************************************************
       end
 c **********************************************************************
       subroutine sum_FF_Kp()
-      include 'phokhara_10.0.inc'       
-      integer jj,ii
+      include 'phokhara_10.0.inc'
+      integer jj
       real*8 DGAMMF,qq_min_Kp,qq_max_Kp
       real*8 ilocz_rho_Kp,ilocz_phi_Kp,ilocz_om_Kp,beta_p_rho_Kp,
      1       beta_p_phi_Kp,beta_p_om_Kp
@@ -8333,12 +8327,9 @@ c **********************************************************************
 
 c -----------------------------------------------------------------------
  
-         if(pion.eq.6) ii = 50000
-         if(pion.eq.7) ii = 50000
-
-         do jj=1,ii
+         do jj=1,ntab_Kp
             tab_qq_Kp(jj) = qq_min_Kp + (qq_max_Kp - qq_min_Kp)
-     1                                * dfloat(jj-1) / dfloat(ii)
+     1                                * dfloat(jj-1) / dfloat(ntab_Kp)
             call c_sum_Kp(tab_qq_Kp(jj),sum_rho_Kp,sum_om_Kp,sum_phi_Kp)
             tab_sum_rho_Kp(jj) = sum_rho_Kp
             tab_sum_om_Kp(jj)  = sum_om_Kp
