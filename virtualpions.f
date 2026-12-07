@@ -162,7 +162,7 @@ c cross
        trace_result=(4.q0*piq*alpha_q)**3*factor1*
      1 2.q0*REALPART((result_penta_FSRcr+result_penta_FSR)*CONJG(Fs)+
      2 (result_penta_ISR+result_penta_ISRcr)*CONJG(Fq))/4.q0
-     3 +REALPART(result_virtual_FSR)*CONJG(Fs)*32.q0*piq**2*alpha_q**4
+     3 +REALPART(result_virtual_FSR*CONJG(Fs))*32.q0*piq**2*alpha_q**4
 c       print*,'penta=',trace_result
 
        
