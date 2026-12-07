@@ -564,7 +564,7 @@ c -------------------
      & (q2_min_c.lt. (Sp*(1.d0-2.d0*(gmin/dSqrt(Sp)+w))) )
      &   .and.(ph0.eq.0) )then 
           qqmin=q2_min_c
-      else
+      elseif(ph0.eq.0)then
          write(*,*)'------------------------------'
          write(*,*)' Q^2_min TOO SMALL'
          write(*,*)' Q^2_min CHANGED BY PHOKHARA = ',qqmin,' GeV^2'
@@ -572,6 +572,25 @@ c -------------------
          write(10,*)'------------------------------'
          write(10,*)' Q^2_min TOO SMALL'
          write(10,*)' Q^2_min CHANGED BY PHOKHARA = ',qqmin,' GeV^2'
+         write(10,*)'------------------------------'
+      endif
+c
+c In the scan modes (ph0 = 1, -1) the cuts on the hadronic invariant
+c mass and on the hadrons-photon invariant mass are not applied to any
+c sample (0, 1 or 2 photons): warn if the input sets restrictive values.
+      if((ph0.ne.0).and.((q2min.gt.0.d0).or.(q2_min_c.gt.qqmin)
+     &   .or.(q2_max_c.lt.qqmax)))then
+         write(*,*)'------------------------------'
+         write(*,*)' WARNING: for ph0 = ',ph0,' the cuts on Q^2_min,'
+         write(*,*)' Q^2_max and on the hadrons-photon invariant'
+         write(*,*)' mass are NOT applied: all events are generated'
+         write(*,*)' over the full Q^2 range'
+         write(*,*)'------------------------------'
+         write(10,*)'------------------------------'
+         write(10,*)' WARNING: for ph0 = ',ph0,' the cuts on Q^2_min,'
+         write(10,*)' Q^2_max and on the hadrons-photon invariant'
+         write(10,*)' mass are NOT applied: all events are generated'
+         write(10,*)' over the full Q^2 range'
          write(10,*)'------------------------------'
       endif
       
@@ -2080,7 +2099,8 @@ c --- the other is generated everywhere -------------------------------
          cos12 = sin1*sin2*dCos(phi1-phi2)+cos1*cos2
          w1min = gmin/dSqrt(Sp)
          qqmax = Sp*(1.d0-2.d0*(w1min+w)+2.d0*w1min*w*(1.d0-cos12))
-         if(q2_max_c.lt.qqmax)qqmax= q2_max_c  ! external cuts         
+c external Q^2_max cut: only for ph0 = 0, as for the 1-photon sample
+         if((q2_max_c.lt.qqmax).and.(ph0.eq.0)) qqmax=q2_max_c
       call qquadrat2(qqmin,qqmax,cos3min,cos3max,Ar,
      &               qq,q0p,q2p,q0b,q2b,cos3,phi3,jac0)
 
@@ -6671,8 +6691,8 @@ c without 0
       endif
 c
 c --- invariant mass of the tagged photon and the pions
-c --- (muons,protons,neutrons,kaons) ---
-      if (n.eq.2) then 
+c --- (muons,protons,neutrons,kaons); not applied for ph0 = 1, -1 ---
+      if ((n.eq.2).and.(ph0.eq.0)) then
       do i = 3,4
          accept(i) = .false.
          phot1 = dacos(momenta(i,3)/momenta(i,0))*180.d0/pi
