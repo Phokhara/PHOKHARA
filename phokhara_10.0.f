@@ -1136,6 +1136,36 @@ c ------------------
         write(10,*)'Vacuum polarization by Fred Jegerlehner' 
         write(10,*)
      1 'http://www-com.physik.hu-berlin.de/fjeger/alphaQEDn.uu'
+c ivac=1 (Jegerlehner routine) contains known bugs
+c (see https://github.com/Phokhara/PHOKHARA/issues/5)
+        write(*,*)
+        write(*,*)'*********************************************'
+        write(*,*)'*                                           *'
+        write(*,*)'*               W A R N I N G               *'
+        write(*,*)'*                                           *'
+        write(*,*)'*  This vacuum polarization routine         *'
+        write(*,*)'*  (ivac = 1, Fred Jegerlehner) contains    *'
+        write(*,*)'*  BUGS. Results may be unreliable.         *'
+        write(*,*)'*                                           *'
+        write(*,*)'*  Use ivac = 2 (Nomura and Teubner)        *'
+        write(*,*)'*  instead.                                 *'
+        write(*,*)'*                                           *'
+        write(*,*)'*********************************************'
+        write(*,*)
+        write(10,*)
+        write(10,*)'*********************************************'
+        write(10,*)'*                                           *'
+        write(10,*)'*               W A R N I N G               *'
+        write(10,*)'*                                           *'
+        write(10,*)'*  This vacuum polarization routine         *'
+        write(10,*)'*  (ivac = 1, Fred Jegerlehner) contains    *'
+        write(10,*)'*  BUGS. Results may be unreliable.         *'
+        write(10,*)'*                                           *'
+        write(10,*)'*  Use ivac = 2 (Nomura and Teubner)        *'
+        write(10,*)'*  instead.                                 *'
+        write(10,*)'*                                           *'
+        write(10,*)'*********************************************'
+        write(10,*)
       elseif(ivac.eq.2)then
         write(*,*)'Vacuum polarization (VP_HLMNT_v1_3nonr) by' 
         write(*,*)'Daisuke Nomura and Thomas Teubner' 
