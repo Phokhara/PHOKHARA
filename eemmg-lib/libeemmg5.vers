@@ -1,7 +1,6 @@
 EEMMG_1.0 {
     global:
         eemmgloop5_;
-        eemmgloop5vp_;
         eemmgsqamp5_;
     local:
         *;
