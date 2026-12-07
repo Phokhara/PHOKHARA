@@ -4,7 +4,8 @@ include Makefile.inc
 # -------------------------------------------------------------------------
 # eemmg5 library
 libeemmg5_SOURCES = eemmg5/sqampeemmg-main.f eemmg5/sqampeemmg-wrap.f eemmg5/sqampeemmg-1.f \
-                    eemmg5/sqampeemmg-2.f eemmg5/sqampeemmg-3.f eemmg5/sqampeemmg-4.f eemmg5/sqampeemmg-5.f
+                    eemmg5/sqampeemmg-2.f eemmg5/sqampeemmg-3.f eemmg5/sqampeemmg-4.f eemmg5/sqampeemmg-5.f \
+                    eemmg5/sqampeemmg5vp.f
 libeemmg5_OBJECTS := $(libeemmg5_SOURCES:%.f=%.o)
 libeemmg5_LDFLAGS := $(LIB_LDFLAGS) -L. -lpjfry -lqcdloop1
 ifeq ($(HAVE_LD_VERSION_SCRIPT),yes)
