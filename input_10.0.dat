@@ -10,7 +10,7 @@
 2         mu+mu-(0), pi+pi-(1), 2pi0pi+pi-(2), 2pi+2pi-(3), ppbar(4), nnbar(5), K+K-(6), K0K0bar(7), pi+pi-pi0(8), lamb(->pi-p)lambbar(->pi+pbar)(9), eta pi+ pi- (10), chi_c1 production (11), chi_c2 production (12)
 0             ------------- ISR only(0), ISR+FSR(1), ISR+INT+FSR(2) 
 0             ------------- IFSNLO: no(0), yes(1)
-0             ------------- ivac : vacuum polarization switch: off (0), on (1,[by Fred Jegerlehner]), on (2,[by Thomas Teubner])
+0             ------------- ivac : vacuum polarization switch: off (0), on (1,[by Fred Jegerlehner] !!! WARNING: CONTAINS BUGS, see issue #5 !!!), on (2,[by Thomas Teubner])
 0             ------------- FF_pion: KS PionFormFactor(0),GS old (1),GS new (2)
 0             ------------- for pi+pi- only: f0+f0(600): K+K- model(0), "no structure" model(1), no f0+f0(600)(2), f0 KLOE(3)
 2             ------------- FF_kaon: KaonFormFactor constrained (0),KaonFormFactor unconstrained (1),KaonFormFactor old (2)
