@@ -11908,11 +11908,13 @@ c
           vacpol_and_nr = vacpol_and_nr         
      1   - 3.d0*sqrt(qq)*gamjpee/alpha/mjp**2*BW_om(mjp,gamjp,qq,1)
         elseif(pion.eq.6)then
-          vacpol_and_nr = vacpol_and_nr*(1.d0+cjp_Kp)         
-     1   - 3.d0*sqrt(qq)*gamjpee/alpha/mjp**2*BW_om(mjp,gamjp,qq,1)
+          vacpol_and_nr = vacpol_and_nr
+     1   - (1.d0+cjp_Kp)
+     2   * 3.d0*sqrt(qq)*gamjpee/alpha/mjp**2*BW_om(mjp,gamjp,qq,1)
         elseif(pion.eq.7)then
-          vacpol_and_nr = vacpol_and_nr*(1.d0+cjp_K0)         
-     1   - 3.d0*sqrt(qq)*gamjpee/alpha/mjp**2*BW_om(mjp,gamjp,qq,1)
+          vacpol_and_nr = vacpol_and_nr
+     1   - (1.d0+cjp_K0)
+     2   * 3.d0*sqrt(qq)*gamjpee/alpha/mjp**2*BW_om(mjp,gamjp,qq,1)
         else
          continue
         endif
@@ -11921,11 +11923,13 @@ c
           vacpol_and_nr = vacpol_and_nr         
      1   - 3.d0*sqrt(qq)*gamp2see/alpha/mp2s**2*BW_om(mp2s,gamp2s,qq,1)
         elseif(pion.eq.6)then
-          vacpol_and_nr = vacpol_and_nr*(1.d0+cp2s_Kp)         
-     1   - 3.d0*sqrt(qq)*gamp2see/alpha/mp2s**2*BW_om(mp2s,gamp2s,qq,1)
+          vacpol_and_nr = vacpol_and_nr
+     1   - (1.d0+cp2s_Kp)
+     2   * 3.d0*sqrt(qq)*gamp2see/alpha/mp2s**2*BW_om(mp2s,gamp2s,qq,1)
         elseif(pion.eq.7)then
-          vacpol_and_nr = vacpol_and_nr*(1.d0+cp2s_K0)         
-     1   - 3.d0*sqrt(qq)*gamp2see/alpha/mp2s**2*BW_om(mp2s,gamp2s,qq,1)
+          vacpol_and_nr = vacpol_and_nr
+     1   - (1.d0+cp2s_K0)
+     2   * 3.d0*sqrt(qq)*gamp2see/alpha/mp2s**2*BW_om(mp2s,gamp2s,qq,1)
         else
          continue
         endif
