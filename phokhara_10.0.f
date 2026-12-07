@@ -1176,6 +1176,22 @@ c (see https://github.com/Phokhara/PHOKHARA/issues/5)
         write(10,*)'WRONG vacuum polarization switch'
         stop      
       endif
+c all final states except mu+mu- (pion=0) use a hadronic form factor;
+c the form factors in this code already contain vacuum polarization,
+c so switching it on as well double counts it (except in the
+c initial-state loop contribution)
+      if((ivac.ne.0).and.(pion.ne.0))then
+        write(*,*)'WARNING: vacuum polarization (ivac.ne.0) is on'
+        write(*,*)'  together with a hadronic form factor. This is'
+        write(*,*)'  inconsistent if the form factor already'
+        write(*,*)'  contains VP, which is the case for the form'
+        write(*,*)'  factors in this code.'
+        write(10,*)'WARNING: vacuum polarization (ivac.ne.0) is on'
+        write(10,*)'  together with a hadronic form factor. This is'
+        write(10,*)'  inconsistent if the form factor already'
+        write(10,*)'  contains VP, which is the case for the form'
+        write(10,*)'  factors in this code.'
+      endif
        
 c -----------------
       if(pion.eq.1)then
