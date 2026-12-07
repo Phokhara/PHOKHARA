@@ -31,9 +31,9 @@
 
       include 'pjfry.f'
 
-      double precision s1,s2,s3,s4,s5,s6,s7,s8,s9
+      double complex s1,s2,s3,s4,s5,s6,s7,s8,s9
 
-      double precision t1,t3,t31,t35,t62,t99,t114,t116,t118,t131,t133,t1
+      double complex t1,t3,t31,t35,t62,t99,t114,t116,t118,t131,t133,t1
      #42,t167,t173,t203,t221,t225,t257,t281,t298,t324,t345,t384,t389,t41
      #8,t420,t425,t431,t463,t466,t498,t526,t558,t579,t613,t647,t675,t678
      #,t740,t772,t827,t868,t897,t917,t919,t926,t951,t961,t970,t981,t999,

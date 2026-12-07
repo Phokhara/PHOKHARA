@@ -10198,6 +10198,8 @@ c
       real*8 qq,dme,el_m2,ebppb,vacuumpolarization,ver_f
       real*8 rk1(4),rk2(4),p1(4),p2(4),q(4)
       real*8 vertLO_mu2,aa_phi,mm_ph,gg_ph
+      real*8 bet_e,bet_mu,im_ver_s,im_ver_f
+      complex*16 ver_sf
 c
       common/iloczs1/p1eck1,p1eck2,p2eck1,p2eck2,p1gam,p2gam
       common/matri1/ma,mb,ma_ma,mb_ma
@@ -10215,6 +10217,26 @@ c      if(fsrnlo.eq.1)then
        ver_f  = vertLO_mu2(qq)
        ver_ma = vert_ma2(qq)
 c      endif
+c
+c Imaginary parts of the gamma^mu form factors A = F1+F2 (ver_s = 2 Re A_e
+c at s, ver_f = 2 Re A_mu at qq), CDR, mu^2 = Sp as in the eemmg
+c libraries, in units of alpha/(2 pi):
+c   Im A = -pi*[ (1+b^2)/(2b)*log(mu^2/(q^2 b^2)) + 3b/2 ]
+c They only enter the ISR x FSR cross term, where c_qq c_s^* is complex.
+c Their IR pole cancels the one of Im(loop3), Im(loop4) in virt_muons
+c (issue #10).
+      im_ver_s = 0.d0
+      im_ver_f = 0.d0
+      if(fsrnlo.eq.1)then
+       bet_e  = dsqrt(1.d0-4.d0*me**2/Sp)
+       bet_mu = dsqrt(1.d0-4.d0*mmu**2/qq)
+       im_ver_s = -pi*( (1.d0+bet_e**2)/(2.d0*bet_e)
+     1          *dlog(1.d0/bet_e**2) + 1.5d0*bet_e )
+       im_ver_f = -pi*( (1.d0+bet_mu**2)/(2.d0*bet_mu)
+     1          *dlog(Sp/(qq*bet_mu**2)) + 1.5d0*bet_mu )
+      endif
+c ISR x FSR: 2 Re[ conj(M_isr c_qq) M_fsr c_s (A_e + conj(A_mu)) ]
+      ver_sf = dcmplx((ver_s + ver_f)/2.d0, im_ver_s - im_ver_f)
 
 
 c
@@ -10295,7 +10317,7 @@ c
      2   * cdabs(cvac_qq)**2
 c
       ampLOm2 = ampLOm2
-     4         +2.d0*dreal(
+     4         +2.d0*dreal(ver_sf*(
      5    dconjg(dme*(mb(1,1)-ma(1,1))*cvac_qq)
      5     *dme*(ddpl(1,1)-ddmi(1,1))*cvac_s
      6   +dconjg(dme*(mb(2,2)-ma(2,2))*cvac_qq)
@@ -10303,8 +10325,7 @@ c
      7   +dconjg((-ebppb*ma(2,1)+el_m2/ebppb*mb(2,1))*cvac_qq)*
      8    (-ebppb*ddmi(2,1)+el_m2/ebppb*ddpl(2,1))*cvac_s
      9   +dconjg((ebppb*mb(1,2)-el_m2/ebppb*ma(1,2))*cvac_qq)*
-     1    (ebppb*ddpl(1,2)-el_m2/ebppb*ddmi(1,2))*cvac_s)*
-     2    (ver_s + ver_f)/2.d0
+     1    (ebppb*ddpl(1,2)-el_m2/ebppb*ddmi(1,2))*cvac_s))
 c
       ampLOm2 = ampLOm2
      4         +2.d0*dreal(ver_ma*(
@@ -14756,13 +14777,16 @@ c       virt_isr_fsr_box = dreal(loop1+loop2+loop3+loop4) ! version without vacp
        virt_isr_fsr_box =
      &   dreal(loop1)*cdabs(cvac_qq)**2       ! isr only
      & + dreal(loop2)*cdabs(cvac_s)**2        ! fsr only
-     & + dreal(loop3)*dreal(cvac_qq*dconjg(cvac_s))                         ! fsr born * virt isr
-     & + dreal(loop4)*dreal(cvac_s*dconjg(cvac_qq))                         ! isr born * virt fsr
+     & + dreal(loop3*cvac_qq*dconjg(cvac_s))                         ! fsr born * virt isr
+     & + dreal(loop4*cvac_s*dconjg(cvac_qq))                         ! isr born * virt fsr
+c
+c Im(loop3), Im(loop4) carry an IR pole (Coulomb phase) that cancels
+c against Im of the vertex form factors in ampLOm2 (issue #10).
 c
       virt_triangle = ampLOm2(qq,rk1,gam,gammu,gammu_ma,v1,v2,up1,up2,q)
 c
       call eemmgloop5(loop,tree,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
-      virt_isr_fsr_penta = dreal(loop)*dreal(cvac_qq*dconjg(cvac_s))
+      virt_isr_fsr_penta = dreal(loop*cvac_qq*dconjg(cvac_s))
 c
       ISRFSR_Born = dreal(tree)
       ISRFSR_Born = born_mu(qq,rk1,gam,gammu,gammu_ma,v1,v2,up1,up2,q)
