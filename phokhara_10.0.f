@@ -2531,7 +2531,7 @@ c
          call vphlmntv1nonr(sqrt(Sp), 
      & vprehadsp,vprehadtm,vpimhad,vprelepsp,vpreleptm,vpimlep,
      & vpretopsp,vpretoptm)
-         result_thomas = dcmplx(vprehadsp+vprelepsp+vpretopsp
+         result_thomas = dcmplx(vprehadtm+vpreleptm+vpretoptm
      1               ,vpimhad+vpimlep)
          cvac_s_pi1 = 1.d0/(1.d0-result_thomas)
         endif
@@ -11888,7 +11888,7 @@ c
       call vphlmntv1nonr(sqrt(qq), 
      & vprehadsp,vprehadtm,vpimhad,vprelepsp,vpreleptm,vpimlep,
      & vpretopsp,vpretoptm)
-      result_thomas = dcmplx(vprehadsp+vprelepsp+vpretopsp
+      result_thomas = dcmplx(vprehadtm+vpreleptm+vpretoptm
      1               ,vpimhad+vpimlep)
         vacpol_and_nr = 1.d0/(1.d0-result_thomas)
 c
@@ -12180,13 +12180,13 @@ c --- pi+ pi- ---
       call vphlmntv1nonr(sqrt(qqa1), 
      & vprehadsp,vprehadtm,vpimhad,vprelepsp,vpreleptm,vpimlep,
      & vpretopsp,vpretoptm)
-      result_thomas = dcmplx(vprehadsp+vprelepsp+vpretopsp
+      result_thomas = dcmplx(vprehadtm+vpreleptm+vpretoptm
      1               ,vpimhad+vpimlep)
         cvac_qqa1a = 1.d0/(1.d0-result_thomas)
       call vphlmntv1nonr(sqrt(qqa2), 
      & vprehadsp,vprehadtm,vpimhad,vprelepsp,vpreleptm,vpimlep,
      & vpretopsp,vpretoptm)
-      result_thomas = dcmplx(vprehadsp+vprelepsp+vpretopsp
+      result_thomas = dcmplx(vprehadtm+vpreleptm+vpretoptm
      1               ,vpimhad+vpimlep)
         cvac_qqa2a = 1.d0/(1.d0-result_thomas)
       endif
