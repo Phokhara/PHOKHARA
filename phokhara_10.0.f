@@ -9722,6 +9722,28 @@ c     - (1.d0-(vertLO+soft_f)/(temp))*100.d0,'%'
       return
       end
 c----------------------------------------------------------
+c Imaginary part of the one-loop sQED pion vertex f_v(qq), with the
+c IR scale at mu^2 = qq, i.e. the scale at which the nlo2 vertLO
+c (= 2 Re f_v) is evaluated:
+c   Im f_v = alpha/4 (1+beta^2)/beta [ ln(beta^2 qq/mu^2) - 2 ]
+c Its IR coefficient is -pi (1+beta^2)/(2 beta) against
+c (1+beta^2)/(2 beta) ln((1+beta)/(1-beta)) - 1 for the real part.
+c----------------------------------------------------------
+      real*8 function vertLO_im(qq)
+      include 'phokhara_10.0.inc'
+      real*8 qq,mpi2,betapi
+
+      if(pion.eq.6)then
+        mpi2 = mKp**2
+      else
+        mpi2 = mpi**2
+      endif
+      betapi = Sqrt(1.d0 - 4.d0*mpi2/qq)
+      vertLO_im = alpha/2.d0*(1.d0+betapi**2)/betapi
+     1          *(Log(betapi) - 1.d0)
+      return
+      end
+c----------------------------------------------------------
 c-----------------FSR virtual+soft correction -muons ------
 c----------------------------------------------------------
       real*8 function vertLO_mu(qq)
@@ -9812,6 +9834,7 @@ c
       complex*16 uupp1(1,2),uupp2(1,2),vv1(2,1),vv2(2,1)
       integer i
       real*8 qq,dme,el_m2,ebppb,vacuumpolarization,vertLO,ver_f
+      real*8 vertLO_im,ver_f_im
       real*8 rk1(4),rk2(4),p1(4),p2(4),q(4),aa_phi,mm_ph,gg_ph
       real*8 amp_fullLO
       real*8 softint_p1p2,softint_pjpj,softint_q1q2,softint_qjqj,
@@ -9834,6 +9857,9 @@ c
 
       if(fsrnlo.eq.1)then
        ver_f = vertLO(qq)
+      endif
+      if((nlo2.eq.1).and.(pion.eq.1))then
+       ver_f_im = vertLO_im(qq)
       endif
 c
 c vacuum polarization
@@ -9891,6 +9917,9 @@ c FSR x (ISR+correction) + ISR x (FSR+corrections)
       if((nlo2.eq.1).and.(pion.eq.1))then
 ! vator 2 of this interference taken into account in ver_f and ver_s        
 !ST
+! The pion vertex f_v(qq) multiplies the ISR amplitude, which enters
+! conjugated: 2 conjg(f_v) = ver_f - 2i Im f_v. ver_s (e vertex at s)
+! is kept real.
          ampLO = ampLO
      4         +dreal(
      5    dconjg(dme*(mb(1,1)-ma(1,1))*cvac_qq)
@@ -9901,7 +9930,7 @@ c FSR x (ISR+correction) + ISR x (FSR+corrections)
      8    (-ebppb*ddmi(2,1)+el_m2/ebppb*ddpl(2,1))*cvac_s
      9   +dconjg((ebppb*mb(1,2)-el_m2/ebppb*ma(1,2))*cvac_qq)*
      1    (ebppb*ddpl(1,2)-el_m2/ebppb*ddmi(1,2))*cvac_s
-     2    *(ver_f+ver_s) )
+     2    *dcmplx(ver_f+ver_s,-2.d0*ver_f_im) )
 
          call NLO_ISR_no_mass_terms(qq,apl,ami,apl2,ami2,rk1,eck1)
          
