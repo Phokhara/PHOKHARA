@@ -9980,9 +9980,10 @@ c FSR x (ISR+correction) + ISR x (FSR+corrections)
 !ST
 ! The pion vertex f_v(qq) multiplies the ISR amplitude, which enters
 ! conjugated: 2 conjg(f_v) = ver_f - 2i Im f_v. ver_s (e vertex at s)
-! is kept real.
+! is kept real. The factor multiplies the sum of all four helicity
+! terms (N6).
          ampLO = ampLO
-     4         +dreal(
+     4         +dreal((
      5    dconjg(dme*(mb(1,1)-ma(1,1))*cvac_qq)
      5              *dme*(ddpl(1,1)-ddmi(1,1))*cvac_s
      6   +dconjg(dme*(mb(2,2)-ma(2,2))*cvac_qq)
@@ -9990,7 +9991,7 @@ c FSR x (ISR+correction) + ISR x (FSR+corrections)
      7   +dconjg((-ebppb*ma(2,1)+el_m2/ebppb*mb(2,1))*cvac_qq)*
      8    (-ebppb*ddmi(2,1)+el_m2/ebppb*ddpl(2,1))*cvac_s
      9   +dconjg((ebppb*mb(1,2)-el_m2/ebppb*ma(1,2))*cvac_qq)*
-     1    (ebppb*ddpl(1,2)-el_m2/ebppb*ddmi(1,2))*cvac_s
+     1    (ebppb*ddpl(1,2)-el_m2/ebppb*ddmi(1,2))*cvac_s )
      2    *dcmplx(ver_f+ver_s,-2.d0*ver_f_im) )
 
          call NLO_ISR_no_mass_terms(qq,apl,ami,apl2,ami2,rk1,eck1)
