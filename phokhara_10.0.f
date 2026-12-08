@@ -2188,7 +2188,7 @@ c ======================================================================
       integer nm,i,jj,kk,ii
       integer*8 nges
       character outfile*20
-      real*8 E,lll,qq1,soft
+      real*8 E,lll,qq1,soft,soft_isr_an
       real*8 betarho_pp, betaomega_pp,betaphi_pp,alphaphi_pp,mrho_pp,
      &       momega_pp,mphi_pp,gammarho_pp,theta_pp,gam_pp
       real*8 mm_ph,gg_ph,bp2smm,mm_f0,gg_f0,c_phi_KK_f0_pi,c_phi_gam
@@ -2620,9 +2620,7 @@ c
         lll = log(Sp/el_m2)
         ver_s = 2.d0*alpha/pi*( 
      1     (lll-1.d0)*log(2.d0*w) + 0.75d0*lll -1.d0 +pi**2/6.d0)
-        soft=alpha/pi*(
-     1 (-log(4.d0*w*w))*(1.d0+log(me**2/Sp))
-     1 -log(me**2/Sp)**2/2.d0-log(me**2/Sp)-pi**2/3.d0)
+        soft=soft_isr_an()
         ver_s=ver_s-soft
 c       call softintegral_p1p2(softint_p1p2)
 c       call softintegral_pjpj(softint_pjpj)
@@ -6773,7 +6771,7 @@ c ------------------------------------------------------------------------
       real*8 qq,cosphoton,aa_phi,mm_ph,gg_ph,
      &  a00,a11,a22,a12,am1,dps,metric,vac_qq
       real*8 a00s,a11s,a22s,a12s,am1s
-      real*8 soft
+      real*8 soft,soft_isr_an
       integer mu,nu
       common/param_PFF/aa_phi,mm_ph,gg_ph
       common/subtract_soft/a00s,a11s,a22s,a12s,am1s
@@ -6795,9 +6793,7 @@ c --- ISR ---
          enddo
       enddo
       if(nlo2.eq.1)then !ST soft subtraction
-      soft=alpha/pi*(
-     1 (-log(4.d0*w*w))*(1.d0+log(me**2/Sp))
-     1 -log(me**2/Sp)**2/2.d0-log(me**2/Sp)-pi**2/3.d0)
+      soft=soft_isr_an()
 c      print*, 'soft=',soft
       do mu = 0,3
          do nu = 0,3
@@ -9801,6 +9797,21 @@ c----------------------------------------------------------
       return
       end
 c----------------------------------------------------------
+c Analytic ISR soft-photon function for photon energies below
+c w*sqrt(s), used with nlo2=1 where the soft emission is instead
+c integrated with the eikonal in NLOpions: it is subtracted from
+c ver_s, from the leptonic tensor and in ampLO.
+c----------------------------------------------------------
+      real*8 function soft_isr_an()
+      include 'phokhara_10.0.inc'
+      real*8 lsm
+
+      lsm = log(me**2/Sp)
+      soft_isr_an = alpha/pi*(-log(4.d0*w*w)*(1.d0+lsm)
+     1              -lsm**2/2.d0-lsm-pi**2/3.d0)
+      return
+      end
+c----------------------------------------------------------
 c-----------------FSR virtual+soft correction -muons ------
 c----------------------------------------------------------
       real*8 function vertLO_mu(qq)
@@ -9898,6 +9909,8 @@ c
      1 softint_sum
       complex*16 apl(2,2),ami(2,2),apl2(2,2),ami2(2,2)
       real*8 testISR,dps,trace
+      real*8 softisr,soft_isr_an
+      complex*16 int_IF
 c
       common/iloczs1/p1eck1,p1eck2,p2eck1,p2eck2,p1gam,p2gam
       common/matri1/ma,mb,ma_ma,mb_ma
@@ -9957,8 +9970,10 @@ c ISR+correction FSR
 c
 c the FSR x ISR 
       if(fsr.eq.2)then
-      ampLO = ampLO
-     4         +2.d0*dreal(
+c tree ISR x FSR interference, summed over the four helicity terms
+c (ISR conjugated); also used by the nlo2 blocks below (nlo2=1
+c requires fsr=2)
+      int_IF = (
      5    dconjg(dme*(mb(1,1)-ma(1,1))*cvac_qq)
      5              *dme*(ddpl(1,1)-ddmi(1,1))*cvac_s
      6   +dconjg(dme*(mb(2,2)-ma(2,2))*cvac_qq)
@@ -9967,6 +9982,7 @@ c the FSR x ISR
      8    (-ebppb*ddmi(2,1)+el_m2/ebppb*ddpl(2,1))*cvac_s
      9   +dconjg((ebppb*mb(1,2)-el_m2/ebppb*ma(1,2))*cvac_qq)*
      1    (ebppb*ddpl(1,2)-el_m2/ebppb*ddmi(1,2))*cvac_s )
+      ampLO = ampLO + 2.d0*dreal(int_IF)
 c
       endif
 c
@@ -9979,16 +9995,7 @@ c FSR x (ISR+correction) + ISR x (FSR+corrections)
 ! is kept real. The factor multiplies the sum of all four helicity
 ! terms (N6).
          ampLO = ampLO
-     4         +dreal((
-     5    dconjg(dme*(mb(1,1)-ma(1,1))*cvac_qq)
-     5              *dme*(ddpl(1,1)-ddmi(1,1))*cvac_s
-     6   +dconjg(dme*(mb(2,2)-ma(2,2))*cvac_qq)
-     6              *dme*(ddpl(2,2)-ddmi(2,2))*cvac_s
-     7   +dconjg((-ebppb*ma(2,1)+el_m2/ebppb*mb(2,1))*cvac_qq)*
-     8    (-ebppb*ddmi(2,1)+el_m2/ebppb*ddpl(2,1))*cvac_s
-     9   +dconjg((ebppb*mb(1,2)-el_m2/ebppb*ma(1,2))*cvac_qq)*
-     1    (ebppb*ddpl(1,2)-el_m2/ebppb*ddmi(1,2))*cvac_s )
-     2    *dcmplx(ver_f+ver_s,-2.d0*ver_f_im) )
+     1    + dreal(int_IF*dcmplx(ver_f+ver_s,-2.d0*ver_f_im))
 
          call NLO_ISR_no_mass_terms(qq,apl,ami,apl2,ami2,rk1,eck1)
          
@@ -10014,6 +10021,13 @@ c     2     )
      9   +dconjg((ebppb*ddpl(1,2)-el_m2/ebppb*ddmi(1,2))*cvac_s)*
      1    (ebppb*apl(1,2)-el_m2/ebppb*ami(1,2))*cvac_qq
      2     )
+c N7: the block above is Re[F*(I+ISR loop)], and the ISR current from
+c NLO_ISR_no_mass_terms keeps the tree and the analytic ISR soft
+c function: it adds Re[F*I](1+softisr). The tree interference is
+c already in the fsr=2 block and nlo2 replaces the ISR soft function
+c by the eikonal in NLOpions, so both are removed here.
+       softisr = soft_isr_an()
+       ampLO = ampLO - dreal(int_IF)*(1.d0+softisr)
 
        
             
