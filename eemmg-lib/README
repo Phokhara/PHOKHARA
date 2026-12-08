@@ -4,6 +4,10 @@ This directory contains the following subdirectories
     ql          -- the ql library, part of QCDLoop (see http://qcdloop.fnal.gov/)
     src         -- PJFry library
     eemmg5      -- e+e-mu+mu-gamma pentagons library, Re(|pentagons+boxes| x |tree|^+)
+                   eemmgloop5 returns the sum; eemmgloop5vp returns it split by
+                   real-photon emitter (e or mu line) and by tree (ISR or FSR), as
+                   needed to attach vacuum polarisation. eemmgloop5vp is generated
+                   by eemmg5/form (FORM script + gen_fortran.py)
     eemmgisr    -- e+e-mu+mu-gamma ISR library, |ISRloop| x |ISRtree|^+
     eemmgisrfsr -- e+e-mu+mu-gamma library, |ISRloop| x |FSRtree|^+
     eemmgmix    -- e+e-mu+mu-gamma library, |MIXloop| x |tree|^+

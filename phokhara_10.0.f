@@ -14791,7 +14791,7 @@ c***********************************************************************
       real*8     mle2,mlm2,s12,mu2,dps1,dps2,delta,vamp,delta_2,qq
       complex*16 tree,loop,loop1,loop2,loop3,loop4,gammu(4,2,2)
       complex*16 v1(2,2),v2(2,2),up1(2,2),up2(2,2),gam(4)
-      complex*16 gammu_ma(4,2,2),tree1
+      complex*16 gammu_ma(4,2,2),tree1,loopvp(4)
       complex*16 cvac_qq,vacpol_and_nr
       real*8 test, born_mu
       integer    ip,eps
@@ -14899,8 +14899,33 @@ c against Im of the vertex form factors in ampLOm2 (issue #10).
 c
       virt_triangle = ampLOm2(qq,rk1,gam,gammu,gammu_ma,v1,v2,up1,up2,q)
 c
-      call eemmgloop5(loop,tree,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
-      virt_isr_fsr_penta = dreal(loop*cvac_qq*dconjg(cvac_s))
+c Two-photon exchange (pentagons + boxes). The loop has no vacuum
+c polarisation, so it is attached in factorised form. The library returns
+c the interference split by where the real photon is emitted
+c (P = P_e + P_mu) and by tree (T = I0 + F0, ISR + FSR):
+c   loopvp(1) = P_e I0^*, loopvp(2) = P_e F0^*,
+c   loopvp(3) = P_mu I0^*, loopvp(4) = P_mu F0^*.
+c In P_e the hard photon carries q^2, in P_mu it carries s, as in I0 and
+c F0, so the contribution is 2 Re[(cvac_qq P_e + cvac_s P_mu)
+c                                  (cvac_qq I0 + cvac_s F0)^*].
+c Its IR pole is then proportional to |cvac_qq I0 + cvac_s F0|^2, the
+c factor multiplying the soft part 2*Int_f below.
+c Without vacuum polarisation and narrow resonances (ivac=0,
+c narr_res=0, cvac_qq=cvac_s=1) the split is not needed and the
+c summed loop of eemmgloop5 gives the same result. With ivac=0 but
+c narr_res.ne.0, vacpol_and_nr still holds the J/psi or psi(2S) term,
+c so cvac_qq and cvac_s differ from 1 and the split is needed.
+      if((ivac.eq.0).and.(narr_res.eq.0))then
+        call eemmgloop5(loop,tree,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
+        virt_isr_fsr_penta = dreal(loop)
+      else
+        call eemmgloop5vp(loopvp,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
+        virt_isr_fsr_penta = dreal(
+     &       cvac_qq*dconjg(cvac_qq)*loopvp(1)
+     &     + cvac_qq*dconjg(cvac_s) *loopvp(2)
+     &     + cvac_s *dconjg(cvac_qq)*loopvp(3)
+     &     + cvac_s *dconjg(cvac_s) *loopvp(4))
+      endif
 c
       ISRFSR_Born = dreal(tree)
       ISRFSR_Born = born_mu(qq,rk1,gam,gammu,gammu_ma,v1,v2,up1,up2,q)
