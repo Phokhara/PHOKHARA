@@ -11224,11 +11224,14 @@ c ************************************************************************
       include 'phokhara_10.0.inc'         
       real*8 xx
 c------
+c Below x = 1/4 the kaon loop is above threshold: continue with s+i0,
+c i.e. log(...) - i pi, as the propagators 1/(m^2-s-i m Gamma) and
+c gg_mm_exp (f0_model=3) do (issue #7). Same in gg_f0.
       if(xx.ge.0.25d0)then
        ff_f0 = -asin(0.5d0/sqrt(xx))**2
       else
        ff_f0 = 0.25d0*( log((1.d0+sqrt(1.d0-4.d0*xx))**2/4.d0/xx)
-     1            -dcmplx(0.d0,-pi))**2
+     1            -dcmplx(0.d0,pi))**2
       endif
       return
       end
@@ -11242,7 +11245,7 @@ c------
       else
        gg_f0 = 0.5d0*sqrt(1.d0-4.d0*xx)
      1     *( log((1.d0+sqrt(1.d0-4.d0*xx))**2/4.d0/xx)
-     1            -dcmplx(0.d0,-pi))
+     1            -dcmplx(0.d0,pi))
       endif
       return
       end
