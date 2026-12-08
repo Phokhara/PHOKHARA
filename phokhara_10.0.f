@@ -14846,9 +14846,12 @@ c F0, so the contribution is 2 Re[(cvac_qq P_e + cvac_s P_mu)
 c                                  (cvac_qq I0 + cvac_s F0)^*].
 c Its IR pole is then proportional to |cvac_qq I0 + cvac_s F0|^2, the
 c factor multiplying the soft part 2*Int_f below.
-c Without vacuum polarisation (ivac=0, cvac_qq=cvac_s=1) the split is not
-c needed and the summed loop of eemmgloop5 gives the same result.
-      if(ivac.eq.0)then
+c Without vacuum polarisation and narrow resonances (ivac=0,
+c narr_res=0, cvac_qq=cvac_s=1) the split is not needed and the
+c summed loop of eemmgloop5 gives the same result. With ivac=0 but
+c narr_res.ne.0, vacpol_and_nr still holds the J/psi or psi(2S) term,
+c so cvac_qq and cvac_s differ from 1 and the split is needed.
+      if((ivac.eq.0).and.(narr_res.eq.0))then
         call eemmgloop5(loop,tree,p1,p2,p3,p4,p5,mle2,mlm2,mu2,eps)
         virt_isr_fsr_penta = dreal(loop)
       else
