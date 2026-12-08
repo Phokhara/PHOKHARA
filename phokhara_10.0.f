@@ -13224,8 +13224,10 @@ c
      & Afactor,Bfactor,Cfactor,Efactor,Ffactor,
      & Jvect(1:4)
       complex*16 pi1eck1,pi2eck1,pi1eck2,pi2eck2,PionFormFactor
-      real*8 rk1pi1,rk1pi2,rk2pi1,rk2pi2
+      complex*16 f0_fsr,fa1,fa2
+      real*8 rk1pi1,rk1pi2,rk2pi1,rk2pi2,rk1rk2,qqa1,qqa2
       integer i1
+      common/cqqa12/qqa1,qqa2
       common/newpions/rk1eck2,rk2eck1,eck1eck2
       common/newdenpions/Dk1k2q1,Dk1k2q2
       common/iloczs3/pi1eck1,pi2eck1,rk1pi1,rk1pi2
@@ -13269,7 +13271,60 @@ c
      1    *momenta(6,i1-1) + Efactor*eck1(i1) + Ffactor*eck2(i1))
      2 *PionFormFactor(Sp)
       enddo
-      
+c
+c f0 part (issue #15): one photon from phi -> f0 gamma, the other from
+c the pions. The f0 couples to pi pi without derivatives, so the pion
+c emission is exactly the eikonal factor Efactor/2 (k2) or Ffactor/2
+c (k1). The f0 then has mass^2 qqa2 = (q1+q2+k2)^2 (photon k1 from the
+c phi vertex) or qqa1. Normalisation as in ddvec: in the soft limit
+c Jvect -> -eik(k2)*dd(k1). As in picurr, the f0 photon must have
+c energy >= gmin.
+c
+      if(f0_model.ne.2)then
+        rk1rk2 = rk1(1)*rk2(1)
+        do i1 =2,4
+          rk1rk2 = rk1rk2 - rk1(i1)*rk2(i1)
+        enddo
+        fa1 = (0.d0,0.d0)
+        fa2 = (0.d0,0.d0)
+        if(rk1(1).ge.gmin) fa1 = f0_fsr(qqa2)*cvac_s_pi1
+        if(rk2(1).ge.gmin) fa2 = f0_fsr(qqa1)*cvac_s_pi1
+        do i1 =1,4
+          Jvect(i1) = Jvect(i1)
+     1     - 0.5d0*Efactor*fa1*( (rk1pi1+rk1pi2+rk1rk2)*eck1(i1)
+     2                       - (pi1eck1+pi2eck1+rk2eck1)*rk1(i1) )
+     3     - 0.5d0*Ffactor*fa2*( (rk2pi1+rk2pi2+rk1rk2)*eck2(i1)
+     4                       - (pi1eck2+pi2eck2+rk1eck2)*rk2(i1) )
+        enddo
+      endif
+c
+      return
+      end
+c***********************************************************************
+c phase * phi -> f0 gamma amplitude at f0 mass^2 qf and photon
+c virtuality Sp, as in ddvec and picurr (f0_model = 0, 1, 3)
+c***********************************************************************
+      complex*16 function f0_fsr(qf)
+      include 'phokhara_10.0.inc'
+      real*8 qf,phas_rho_f0_exp,mm_f0_exp,c_f0_KK_exp,c_f0_pipi_exp,
+     1       ff_phi_exp,c_phi_KK,rho_phi_exp,lamb_phi_exp
+      complex*16 phas1,phas2,F_phi_KK,F_phi_no,F_phi_exp
+      common/phases_f0/phas1,phas2
+      common/param_f0_exp/mm_f0_exp,phas_rho_f0_exp,c_f0_KK_exp,
+     1       c_f0_pipi_exp,ff_phi_exp,c_phi_KK,rho_phi_exp,lamb_phi_exp
+c
+      if(f0_model.eq.0)then
+        f0_fsr = F_phi_KK(qf,Sp)
+     1   * exp(dcmplx(0.d0,75.d0*dSqrt(qf-4.d0*mpi**2)*pi/180.d0))
+      elseif(f0_model.eq.1)then
+        f0_fsr = F_phi_no(qf,Sp)*phas1
+      elseif(f0_model.eq.3)then
+        f0_fsr = - F_phi_exp(qf,Sp)
+     1   * exp(dcmplx(0.d0,
+     2         phas_rho_f0_exp*dSqrt(1.d0-4.d0*mpi**2/qf)*pi/180.d0))
+      else
+        f0_fsr = (0.d0,0.d0)
+      endif
       return
       end
 c***********************************************************************
