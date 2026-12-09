@@ -59,29 +59,38 @@ cd eemmg-lib && make clean && make
 4. **`make phokhara`** compiles and links all PHOKHARA 10.0 ingredients. The
    `eemmg-lib` location can be overridden with `make phokhara LIBDIR=/path/to/eemmg-lib`.
 
-5. **`make test`** builds and runs `testlxf`, which tests the random number
-   generator. It should print 48 numbered lines reading `Test passed 0.0`.
+5. **`make test`** first builds and runs `testlxf`, which tests the random
+   number generator and should print 48 numbered lines reading
+   `Test passed 0.0`, and then runs the test suite (item 7). `make testrng`
+   runs only the first part.
 
 6. **Seeds.** PHOKHARA reads the RANLUX state (105 integers) from `seed.dat`.
    `make seed_prod` builds `seed_prod`, which writes a new `seed.dat`. It will
    not overwrite an existing `seed.dat`, and it always produces the same state
    unless the seed in its call `rlxdinit(1,32767)` is changed.
 
-7. **Test suite.** `test/testscript` runs PHOKHARA in each of the 119 `test/mode_*`
-   configurations and compares the histograms with stored results. It uses the
-   executable `test/phokhara`, and the prebuilt one shipped there does not run on
-   current systems, so copy your build in first:
+7. **Test suite.** `make testsuite` builds PHOKHARA and runs
+   `test/testscript` on it. The script runs PHOKHARA in each of the 119
+   `test/mode_*` configurations and compares the output with the stored result
+   `test/mode_*/output/histograms_control.out`. To test another executable, pass
+   it to the script: `test/testscript /path/to/phokhara` (without an argument it
+   uses `test/phokhara`, a prebuilt executable that does not run on current
+   systems).
 
-   ```bash
-   cp phokhara test/
-   test/testscript
-   ```
+   The comparison is done by `test/compare_output.sh`. It skips the header of
+   `phokhara.out` (input parameters, notices and warnings) and requires every
+   number that follows (histograms, event counts, cross sections) to agree with
+   the stored result within a relative tolerance of 1e-8; this absorbs
+   rounding differences between compilers in the last printed digit. Any other
+   change, including an added or missing line in that part, is a failure.
 
-   This takes about two minutes. With GCC 11.4, 117 modes pass; `mode_mu17` and
-   `mode_mu32` differ from the stored results in the 10th significant digit of
-   one histogram bin. Failed modes are copied to `test/fail.<mode>` for comparison.
-   Copying the executable modifies the tracked `test/phokhara`; restore it with
-   `git checkout test/phokhara`.
+   This takes about two minutes, and all modes should pass. Failed modes are
+   copied to `test/fail.<mode>`, with the list of differences in
+   `differences.txt`; the script exits with status 1 if any mode fails. After a
+   change that is meant to modify results, regenerate the stored result of each
+   affected mode by copying the new `phokhara.out` to
+   `test/mode_*/output/histograms_control.out`, and say in the commit which
+   change made it necessary.
 
 8. **Description.** Read `phokhara10.0.pdf` (source: `phokhara10.0.tex`).
 

@@ -44,9 +44,22 @@ all: phokhara
 %.o: %.for
 	$(F77) -c $< -o $@
 
-test: testlxf
+# make test: random number generator check, then the PHOKHARA test suite
+# make testrng: only the random number generator check
+# make testsuite: only the test suite (test/testscript on this build)
+# Declared phony, because the directory test/ would otherwise make the
+# target "test" look up to date.
+.PHONY: all test testrng testsuite clean
+test: testrng testsuite
+testrng: testlxf
 	./testlxf
-run: 
+# The library directories go first in LD_LIBRARY_PATH: the paths embedded in
+# the executable (RUNPATH) come after LD_LIBRARY_PATH, so another copy of the
+# eemmg libraries listed there would otherwise be tested instead of these.
+testsuite: phokhara
+	LD_LIBRARY_PATH=$(LIBDIR1):$(LIBDIR2):$(LIBDIR):$(LIBDIR3):$(LIBDIR4):$(LIBDIR5)$${LD_LIBRARY_PATH:+:$$LD_LIBRARY_PATH} \
+	$(ROOT_DIR)test/testscript $(ROOT_DIR)phokhara
+run:
 	gcc -c ranlxd.c
 	gcc -c ranlux_fort.c
 	$(F77) -c testlxf.for
