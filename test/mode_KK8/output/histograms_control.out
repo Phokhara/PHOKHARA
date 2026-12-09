@@ -3,10 +3,6 @@
  ----------------------------------------------------
  cms total energy                       =   3.770000 GeV  
  angular cuts on kaons                  =    0.0, 180.0
- ------------------------------
-  Q^2_min TOO SMALL
-  Q^2_min CHANGED BY PHOKHARA =   0.97486792131599986       GeV^2
- ------------------------------
  Born
  Vacuum polarization is NOT included
  constrained KaonFormFactor
@@ -189,20 +185,20 @@
            0  two photon events accepted of 
            0  events generated
 
-sigma0(nbarn) =    0.4721337381E-002            +-    0.8406015560E-004
+sigma0(nbarn) =    0.4803599632E-002            +-    0.8552477825E-004
 sigma1(nbarn) =     0.000000000                 +-     0.000000000     
 sigma2(nbarn) =     0.000000000                 +-     0.000000000     
-sigma (nbarn) =    0.4721337381E-002            +-    0.8406015560E-004
+sigma (nbarn) =    0.4803599632E-002            +-    0.8552477825E-004
 
-     maximum0 =    0.7013275967E-002    minimum1 =     0.000000000     
-     Mmax0    =    0.7714603564E-002
+     maximum0 =    0.7135471825E-002    minimum1 =     0.000000000     
+     Mmax0    =    0.7849019007E-002
      maximum1 =     0.000000000         minimum1 =     0.000000000     
      Mmax1    =     0.000000000     
      maximum2 =     0.000000000         minimum2 =     0.000000000     
      Mmax2    =     0.000000000     
  ----------------------------------------------------
  Monte Carlo integrand
-sigma0_MC(nbarn)   0.4680912120E-002             +-   0.4702925417E-004
+sigma0_MC(nbarn)   0.4762470022E-002             +-   0.4784866867E-004
 sigma1_MC(nbarn)    0.000000000                  +-    0.000000000     
 sigma2_MC(nbarn)    0.000000000                  +-    0.000000000     
-sigma_MC (nbarn)   0.4680912120E-002             +-   0.4702925417E-004
+sigma_MC (nbarn)   0.4762470022E-002             +-   0.4784866867E-004
