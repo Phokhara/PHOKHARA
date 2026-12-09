@@ -12904,7 +12904,7 @@ c
       complex*16 epsk1(2,4),epsk2(2,4),BW_om,KaonFormFactor
       complex*16 jp_resonance_s,jp_resonance
       complex*16 vacpol_and_nr
-      complex*16 vac_qqpi,vac_qqa1pi,vac_qqa2pi
+      complex*16 vac_qqpi
       complex*16 gam(4),eck1(4),eck2(4),dggvap
       complex*16 ma(2,2),mb(2,2),ma_ma(2,2),mb_ma(2,2)
       complex*16 mapi1(2,2),mbpi1(2,2),mapi2(2,2),mbpi2(2,2)
@@ -12943,10 +12943,12 @@ c in picurr()
         continue
        endif
 
+c pi+pi- with nlo2: picurr() already puts the VP at qqa1, qqa2 into
+c mapi1/mbpi1, mapi2/mbpi2, so only ma/mb take the factor at qq here.
+c The double-FSR current Jvector carries no VP; it takes the factor at
+c s from cvac_s_pi (cvac_s is set to 1 for pion=1), as in ddvec.
       if(pion.eq.1)then
          vac_qqpi=vacpol_and_nr(qq)
-         vac_qqa1pi=vacpol_and_nr(qqa1)
-         vac_qqa2pi=vacpol_and_nr(qqa2)
       endif
 c
   
@@ -12992,23 +12994,23 @@ c         mbpi2(2,1)=dcmplx(0.d0,0.d0)
 c         mbpi2(1,2)=dcmplx(0.d0,0.d0)
 c         mbpi2(2,2)=dcmplx(0.d0,0.d0)
         
-        Fplus(1,1)=Jplus(1,1)*cvac_s/Sp*qq+ma(1,1)*vac_qqpi+
-     1 mapi1(1,1)*vac_qqa1pi*qq+mapi2(1,1)*vac_qqa2pi*qq
-        Fplus(2,2)=Jplus(2,2)*cvac_s/Sp*qq+ma(2,2)*vac_qqpi+
-     2 mapi1(2,2)*vac_qqa1pi*qq+mapi2(2,2)*vac_qqa2pi*qq
-        Fplus(2,1)=Jplus(2,1)*cvac_s/Sp*qq+ma(2,1)*vac_qqpi+
-     3 mapi1(2,1)*vac_qqa1pi*qq+mapi2(2,1)*vac_qqa2pi*qq
-        Fplus(1,2)=Jplus(1,2)*cvac_s/Sp*qq+ma(1,2)*vac_qqpi+
-     4 mapi1(1,2)*vac_qqa1pi*qq+mapi2(1,2)*vac_qqa2pi*qq
+        Fplus(1,1)=Jplus(1,1)*cvac_s_pi/Sp*qq+ma(1,1)*vac_qqpi+
+     1 mapi1(1,1)*qq+mapi2(1,1)*qq
+        Fplus(2,2)=Jplus(2,2)*cvac_s_pi/Sp*qq+ma(2,2)*vac_qqpi+
+     2 mapi1(2,2)*qq+mapi2(2,2)*qq
+        Fplus(2,1)=Jplus(2,1)*cvac_s_pi/Sp*qq+ma(2,1)*vac_qqpi+
+     3 mapi1(2,1)*qq+mapi2(2,1)*qq
+        Fplus(1,2)=Jplus(1,2)*cvac_s_pi/Sp*qq+ma(1,2)*vac_qqpi+
+     4 mapi1(1,2)*qq+mapi2(1,2)*qq
 
-        Fmin(1,1)=Jmin(1,1)*cvac_s/Sp*qq+mb(1,1)*vac_qqpi+
-     1 mbpi1(1,1)*vac_qqa1pi*qq+mbpi2(1,1)*vac_qqa2pi*qq
-        Fmin(2,2)=Jmin(2,2)*cvac_s/Sp*qq+mb(2,2)*vac_qqpi+
-     2 mbpi1(2,2)*vac_qqa1pi*qq+mbpi2(2,2)*vac_qqa2pi*qq
-        Fmin(2,1)=Jmin(2,1)*cvac_s/Sp*qq+mb(2,1)*vac_qqpi+
-     3 mbpi1(2,1)*vac_qqa1pi*qq+mbpi2(2,1)*vac_qqa2pi*qq
-        Fmin(1,2)=Jmin(1,2)*cvac_s/Sp*qq+mb(1,2)*vac_qqpi+
-     4 mbpi1(1,2)*vac_qqa1pi*qq+mbpi2(1,2)*vac_qqa2pi*qq
+        Fmin(1,1)=Jmin(1,1)*cvac_s_pi/Sp*qq+mb(1,1)*vac_qqpi+
+     1 mbpi1(1,1)*qq+mbpi2(1,1)*qq
+        Fmin(2,2)=Jmin(2,2)*cvac_s_pi/Sp*qq+mb(2,2)*vac_qqpi+
+     2 mbpi1(2,2)*qq+mbpi2(2,2)*qq
+        Fmin(2,1)=Jmin(2,1)*cvac_s_pi/Sp*qq+mb(2,1)*vac_qqpi+
+     3 mbpi1(2,1)*qq+mbpi2(2,1)*qq
+        Fmin(1,2)=Jmin(1,2)*cvac_s_pi/Sp*qq+mb(1,2)*vac_qqpi+
+     4 mbpi1(1,2)*qq+mbpi2(1,2)*qq
 
         amp = amp+
      1          ( (dme*cdabs(Fmin(1,1)-Fplus(1,1)))**2 
