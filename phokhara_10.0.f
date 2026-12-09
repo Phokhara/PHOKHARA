@@ -2215,6 +2215,7 @@ c ======================================================================
      & vpretopsp,vpretoptm,g_met(4,4),sm(4)
       real*8 a_chi,b_chi
       complex*16 vacpol_and_nr,result_thomas,iii
+      complex*16 vacpol_no_phi
       integer mu,nu,j
       complex*16 Jee11(4),Jee12(4),Jee21(4),Jee22(4),
      1           Jeemin(2,2,2,2),cpp(2,2,2,2),adg_chi
@@ -2589,18 +2590,7 @@ c
       if(pion.eq.1)then
         cvac_s = 1.d0
         cvac_s_pi  = vacpol_and_nr(Sp)
-        if(ivac.eq.0)then
-          cvac_s_pi1 = dcmplx(1.d0,0.d0)
-        elseif(ivac.eq.1)then
-          cvac_s_pi1 = 1.d0/(1.d0-dggvap(Sp,0.d0))
-        else
-         call vphlmntv1nonr(sqrt(Sp), 
-     & vprehadsp,vprehadtm,vpimhad,vprelepsp,vpreleptm,vpimlep,
-     & vpretopsp,vpretoptm)
-         result_thomas = dcmplx(vprehadtm+vpreleptm+vpretoptm
-     1               ,vpimhad+vpimlep)
-         cvac_s_pi1 = 1.d0/(1.d0-result_thomas)
-        endif
+        cvac_s_pi1 = vacpol_no_phi(Sp)
       endif
 
       ver_s = 0.d0
@@ -12071,6 +12061,39 @@ c
       return
       end
 c ***************************************************************************
+c     1/(1-Pi(qq)) without the phi, for the f0 amplitudes, which contain
+c     their own phi propagator (issue #4). Jegerlehner's dggvap has no
+c     phi; the HLMNT Pi has it, so remove it with the same Breit-Wigner
+c     that vacpol_and_nr adds for ivac=1.
+c ***************************************************************************
+      complex*16 function vacpol_no_phi(qq)
+      include 'phokhara_10.0.inc'
+      real*8 qq,aa_phi,mm_ph,gg_ph
+      real*8 vprehadsp,vprehadtm,vpimhad,vprelepsp,vpreleptm,vpimlep,
+     & vpretopsp,vpretoptm
+      complex*16 dggvap,BW_om,result_thomas
+      common/param_PFF/aa_phi,mm_ph,gg_ph
+c
+      if(ivac.eq.0)then
+        vacpol_no_phi = dcmplx(1.d0,0.d0)
+      elseif(ivac.eq.1)then
+        vacpol_no_phi = 1.d0/(1.d0-dggvap(qq,0.d0))
+      elseif(ivac.eq.2)then
+        call vphlmntv1nonr(sqrt(qq),
+     & vprehadsp,vprehadtm,vpimhad,vprelepsp,vpreleptm,vpimlep,
+     & vpretopsp,vpretoptm)
+        result_thomas = dcmplx(vprehadtm+vpreleptm+vpretoptm
+     1               ,vpimhad+vpimlep)
+        vacpol_no_phi = 1.d0/(1.d0-result_thomas)
+     1   + 3.d0*Br_phi_ee*gg_ph/alpha/mm_ph*BW_om(mm_ph,gg_ph,qq,1)
+      else
+       write(6,*)' wrong ivac parameter '
+       stop
+      endif
+c
+      return
+      end
+c ***************************************************************************
 c     matrices and scalar products; mi=minus, pl=plus,
 c     eck1=epsilon*(k1) etc.
 c
@@ -12284,6 +12307,7 @@ c ************************************************************************
      1           Fun_phi1,Fun_phi2,F_phi_KK,phas1,phas2,F_phi_no,
      2           BW_om,cvac_qqa1,cvac_qqa2,dggvap,F_phi_exp,
      3           cvac_qqa1a,cvac_qqa2a,vacpol_and_nr,result_thomas
+      complex*16 vacpol_no_phi
       real*8 rk2pi1,rk2pi2,rk1pi1,rk1pi2,qqa1,qqa2,prad1(4),prad2(4),
      1       aa_phi,mm_ph,gg_ph,phas_rho_f0_exp,mm_f0_exp,c_f0_KK_exp,
      1       c_f0_pipi_exp,ff_phi_exp,c_phi_KK,
@@ -12305,26 +12329,8 @@ c --- pi+ pi- ---
       if(pion.eq.1)then
         cvac_qqa1 = vacpol_and_nr(qqa1)
         cvac_qqa2 = vacpol_and_nr(qqa2)
-      if(ivac.eq.0)then
-        cvac_qqa1a = dcmplx(1.d0,0.d0) 
-        cvac_qqa2a = dcmplx(1.d0,0.d0)
-      elseif(ivac.eq.1)then
-        cvac_qqa1a = 1.d0/(1.d0-dggvap(qqa1,0.d0))
-        cvac_qqa2a = 1.d0/(1.d0-dggvap(qqa2,0.d0))
-      else
-      call vphlmntv1nonr(sqrt(qqa1), 
-     & vprehadsp,vprehadtm,vpimhad,vprelepsp,vpreleptm,vpimlep,
-     & vpretopsp,vpretoptm)
-      result_thomas = dcmplx(vprehadtm+vpreleptm+vpretoptm
-     1               ,vpimhad+vpimlep)
-        cvac_qqa1a = 1.d0/(1.d0-result_thomas)
-      call vphlmntv1nonr(sqrt(qqa2), 
-     & vprehadsp,vprehadtm,vpimhad,vprelepsp,vpreleptm,vpimlep,
-     & vpretopsp,vpretoptm)
-      result_thomas = dcmplx(vprehadtm+vpreleptm+vpretoptm
-     1               ,vpimhad+vpimlep)
-        cvac_qqa2a = 1.d0/(1.d0-result_thomas)
-      endif
+        cvac_qqa1a = vacpol_no_phi(qqa1)
+        cvac_qqa2a = vacpol_no_phi(qqa2)
 
       f1 = PionFormFactor(qqa1)
 c ---- f0 + f0(600)
