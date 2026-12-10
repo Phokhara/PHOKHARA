@@ -6,7 +6,17 @@
 # with those, which are produced by that phokhara,
 # which you want to test.
 # 
-# Please supply the <phokhara> to be tested.
+# Usage:  testscript [path/to/phokhara]
+# Without an argument the executable <phokhara> in this
+# directory is tested. "make test" (or "make testsuite") in the
+# top directory builds phokhara and runs this script on it.
+#
+# Each output is compared with the stored result by
+# compare_output.sh: the header is skipped and all numbers that
+# follow (histograms, event counts, cross sections) must agree
+# within a relative tolerance of 1e-8.
+#
+# The exit status is 0 if all tests pass and 1 otherwise.
 #
 # Sample contents of the directory with this script:
 #
@@ -37,16 +47,30 @@ echo "This is the self-tester for the MC generator PHOKHARA."
 ERRORS=0
 
 # -------------------
+# Executable to test: resolve it before changing directory
+if [ $# -gt 0 ];
+then
+   if [ ! -f "$1" ];
+   then
+      echo "Can not find file <$1>. Aborted."
+      exit 1
+   fi
+   PHOKHARA_EXE=`cd "$(dirname "$1")" && pwd`/`basename "$1"`
+fi
+# -------------------
 # We want first to change to the directory, where the script is located
 SCRIPT_PATH=$0;
 cd `dirname ${SCRIPT_PATH}` > /dev/null
 SCRIPT_PATH=`pwd`;
+PHOKHARA_EXE=${PHOKHARA_EXE:-$SCRIPT_PATH/phokhara}
+# results of an earlier run
+rm -fr ./fail.mode*
 # -------------------
 
 MODES_EXIST=`ls ./mode* 2> /dev/null | wc -c`
 if [ $MODES_EXIST -gt 0 ];
 then 
-   if [ -f ./phokhara ];
+   if [ -f "$PHOKHARA_EXE" ];
    then
       for f in mode* ;
       do
@@ -58,19 +82,20 @@ then
          rm -fr ./testfolder
          mkdir ./testfolder
          mkdir ./testfolder/output
-         cp ./phokhara ./testfolder
+         cp "$PHOKHARA_EXE" ./testfolder/phokhara
          cp ./$f/input_10.0.dat ./$f/seed.dat  ./$f/const_and_model_paramall10.0.dat ./$f/phokhara_10.0.inc ./testfolder
          cp ./$f/output/histograms_control.out ./testfolder/histo-sample.dat
          cd ./testfolder
          if (./phokhara 1> ./output/histograms_control.out 2> /dev/null) then
               cp phokhara.out ./output/.
-            if (cmp -s -i 146 ./histo-sample.dat ./output/phokhara.out) then
+            if (../compare_output.sh ./histo-sample.dat ./output/phokhara.out > ./differences.txt) then
                echo "Result: passed."
             else
                echo "Result: failed. Histograms are different."
+               head -n 3 ./differences.txt
                rm -fr ../fail.$f
                mkdir ../fail.$f
-               cp ./histo-sample.dat ./output/phokhara.out ../fail.$f
+               cp ./histo-sample.dat ./output/phokhara.out ./differences.txt ../fail.$f
                echo "Please look into directory <fail."$f"> for a manual comparison."
                ERRORS=`expr $ERRORS + 1`
             fi
@@ -84,7 +109,7 @@ then
       rm -fr ./testfolder
       echo "Done."
    else
-      echo "Can not find file <phokhara>. Aborted."
+      echo "Can not find file <"$PHOKHARA_EXE">. Aborted."
       ERRORS=`expr $ERRORS + 1`
    fi
 else
@@ -100,6 +125,7 @@ then
    echo "Please see the above messages for the details."
    echo "In case you are not able to fix the problem, please contact the developers."
    echo "Thank you for passing these testruns!"
+   exit 1
 else
    echo "All tests passed. OK."
    echo "Thank you for passing these testruns!"
