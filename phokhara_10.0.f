@@ -13039,7 +13039,7 @@ c
       complex*16 epsk1(2,4),epsk2(2,4),BW_om,KaonFormFactor
       complex*16 jp_resonance_s,jp_resonance
       complex*16 vacpol_and_nr
-      complex*16 vac_qqpi,vac_qqa1pi,vac_qqa2pi
+      complex*16 vac_qqpi
       complex*16 gam(4),eck1(4),eck2(4),dggvap
       complex*16 ma(2,2),mb(2,2),ma_ma(2,2),mb_ma(2,2)
       complex*16 mapi1(2,2),mbpi1(2,2),mapi2(2,2),mbpi2(2,2)
@@ -13078,10 +13078,12 @@ c in picurr()
         continue
        endif
 
+c pi+pi- with nlo2: picurr() already puts the VP at qqa1, qqa2 into
+c mapi1/mbpi1, mapi2/mbpi2, so only ma/mb take the factor at qq here.
+c The double-FSR current Jvector carries its own VP at s (cvac_s_pi
+c on the scalar-QED part, as in ddvec); cvac_s is 1 for pion=1.
       if(pion.eq.1)then
          vac_qqpi=vacpol_and_nr(qq)
-         vac_qqa1pi=vacpol_and_nr(qqa1)
-         vac_qqa2pi=vacpol_and_nr(qqa2)
       endif
 c
   
@@ -13128,22 +13130,22 @@ c         mbpi2(1,2)=dcmplx(0.d0,0.d0)
 c         mbpi2(2,2)=dcmplx(0.d0,0.d0)
         
         Fplus(1,1)=Jplus(1,1)*cvac_s/Sp*qq+ma(1,1)*vac_qqpi+
-     1 mapi1(1,1)*vac_qqa1pi*qq+mapi2(1,1)*vac_qqa2pi*qq
+     1 mapi1(1,1)*qq+mapi2(1,1)*qq
         Fplus(2,2)=Jplus(2,2)*cvac_s/Sp*qq+ma(2,2)*vac_qqpi+
-     2 mapi1(2,2)*vac_qqa1pi*qq+mapi2(2,2)*vac_qqa2pi*qq
+     2 mapi1(2,2)*qq+mapi2(2,2)*qq
         Fplus(2,1)=Jplus(2,1)*cvac_s/Sp*qq+ma(2,1)*vac_qqpi+
-     3 mapi1(2,1)*vac_qqa1pi*qq+mapi2(2,1)*vac_qqa2pi*qq
+     3 mapi1(2,1)*qq+mapi2(2,1)*qq
         Fplus(1,2)=Jplus(1,2)*cvac_s/Sp*qq+ma(1,2)*vac_qqpi+
-     4 mapi1(1,2)*vac_qqa1pi*qq+mapi2(1,2)*vac_qqa2pi*qq
+     4 mapi1(1,2)*qq+mapi2(1,2)*qq
 
         Fmin(1,1)=Jmin(1,1)*cvac_s/Sp*qq+mb(1,1)*vac_qqpi+
-     1 mbpi1(1,1)*vac_qqa1pi*qq+mbpi2(1,1)*vac_qqa2pi*qq
+     1 mbpi1(1,1)*qq+mbpi2(1,1)*qq
         Fmin(2,2)=Jmin(2,2)*cvac_s/Sp*qq+mb(2,2)*vac_qqpi+
-     2 mbpi1(2,2)*vac_qqa1pi*qq+mbpi2(2,2)*vac_qqa2pi*qq
+     2 mbpi1(2,2)*qq+mbpi2(2,2)*qq
         Fmin(2,1)=Jmin(2,1)*cvac_s/Sp*qq+mb(2,1)*vac_qqpi+
-     3 mbpi1(2,1)*vac_qqa1pi*qq+mbpi2(2,1)*vac_qqa2pi*qq
+     3 mbpi1(2,1)*qq+mbpi2(2,1)*qq
         Fmin(1,2)=Jmin(1,2)*cvac_s/Sp*qq+mb(1,2)*vac_qqpi+
-     4 mbpi1(1,2)*vac_qqa1pi*qq+mbpi2(1,2)*vac_qqa2pi*qq
+     4 mbpi1(1,2)*qq+mbpi2(1,2)*qq
 
         amp = amp+
      1          ( (dme*cdabs(Fmin(1,1)-Fplus(1,1)))**2 
@@ -13278,7 +13280,7 @@ c
       do i1 =1,4
       Jvect(i1) = (Afactor*rk1(i1) + Bfactor*rk2(i1) + Cfactor
      1    *momenta(6,i1-1) + Efactor*eck1(i1) + Ffactor*eck2(i1))
-     2 *PionFormFactor(Sp)
+     2 *PionFormFactor(Sp)*cvac_s_pi
       enddo
 c
 c f0 part (issue #15): one photon from phi -> f0 gamma, the other from
