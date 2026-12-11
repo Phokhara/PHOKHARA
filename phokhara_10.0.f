@@ -7575,8 +7575,8 @@ c PDG 2004
      4    HH_3pi(rhom1m_3pi,rhog1m_3pi,
      7                      rhom1p_3pi,rhog1p_3pi,rhom1z_3pi,rhog1z_3pi) 
      8 + gg_3pi 
-     1  * (RRro_3pi(qq2,0.77609d0,0.14446d0)/0.77609d0**2
-     2      -0.1d0*RRro_3pi(qq2,1.7d0,0.26d0)/1.7d0**2)
+     1  * (RRro_3pi(qq2,0.77609d0,0.14446d0,.true.)/0.77609d0**2
+     2      -0.1d0*RRro_3pi(qq2,1.7d0,0.26d0,.true.)/1.7d0**2)
      9    *RR_3pi(omm_PDG,omg_PDG,qq12_3pi)/omm_PDG**2  
      6 + jj_3pi * RR_3pi(omm1_3pi,omg1_3pi,qq2) *
      2    HH_3pi(rhom0m_3pi,rhog0m_3pi,
@@ -8570,32 +8570,37 @@ c **********************************************************************
       integer ii
       common/qqij_3pi/qq12_3pi,qq13_3pi,qq23_3pi
 
-      HH_3pi= RRro_3pi(qq12_3pi,rhomz,rhogz)
-     1      + RRro_3pi(qq13_3pi,rhomp,rhogp)
-     2      + RRro_3pi(qq23_3pi,rhomm,rhogm)
+      HH_3pi= RRro_3pi(qq12_3pi,rhomz,rhogz,.true.)
+     1      + RRro_3pi(qq13_3pi,rhomp,rhogp,.false.)
+     2      + RRro_3pi(qq23_3pi,rhomm,rhogm,.false.)
 
       return
       end
 c **********************************************************************
-      complex*16 function RRro_3pi(qq,mm,mmg)
+c neutral = .true. : rho0 -> pi+ pi-, threshold 4 m_pi^2
+c neutral = .false.: rho+- -> pi+- pi0, threshold (m_pi+m_pi0)^2
+      complex*16 function RRro_3pi(qq,mm,mmg,neutral)
       implicit none
       real*8 qq,mm,mmg,Gam_3pi
+      logical neutral
       complex*16 i
 
       i = dcmplx(0.d0,1.d0)
-       RRro_3pi=1.d0/(qq/mm**2-1.d0+i*sqrt(qq)*Gam_3pi(qq,mm,mmg)/mm**2)
+       RRro_3pi=1.d0/(qq/mm**2-1.d0
+     1          +i*sqrt(qq)*Gam_3pi(qq,mm,mmg,neutral)/mm**2)
       return
       end
 c ***********************************************************************
-      real*8 function Gam_3pi(qq,mm,mmg)
+      real*8 function Gam_3pi(qq,mm,mmg,neutral)
       include 'phokhara_10.0.inc'       
       real*8 qq,mm,mmg,qq12_3pi,qq13_3pi,qq23_3pi
+      logical neutral
 
       integer ii
 
       common/qqij_3pi/qq12_3pi,qq13_3pi,qq23_3pi
 
-      if(qq.eq.qq12_3pi) then
+      if(neutral) then
 
        Gam_3pi = mmg*mm**2 / qq*sqrt( ( ( qq - 4.d0*rmass(1)**2 )/
      1           ( mm**2 - 4.d0*rmass(1)**2 ) ) **3 )
