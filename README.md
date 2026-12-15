@@ -129,6 +129,20 @@ cd eemmg-lib && make clean && make
    (github.com/paupetitrosas/PHOKARA_10.0). Their definitions are aligned with
    those of the CEEX Monte Carlo, against which they were checked.
 
+10. **RadioMonteCarLow 2 pion form factor.** For π⁺π⁻ (channel 1), the input
+    card's `FF_pion` switch also accepts:
+
+    * `3`: the RadioMonteCarLow 2 (Strong2020) F_π (`fpi_rmcl2.f`): a
+      Gounaris–Sakurai ρ with ω and φ mixing and three excited ρ's. It already
+      contains the vacuum polarisation, so it requires `ivac = 0` (PHOKHARA
+      stops otherwise). Use it with `f0_model = 2` (no f0) for the RMCL2
+      scenarios.
+    * `-1`: point-like pions, F_π = 1.
+
+    Both follow P. Petit Rosas's `FF_pion = 3` and `-1`. `fpi_rmcl2.f` is the
+    F_π of the CEEX Monte Carlo (`SCRIPTS/fpi.f90`) in GeV, also defined below
+    the ππ threshold; the two agree to 1e-14 for −1 < q² < 100 GeV².
+
 ## Troubleshooting
 
 At start-up the FF library may print

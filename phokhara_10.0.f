@@ -1223,6 +1223,19 @@ c -----------------
         elseif(FF_pion.eq.2)then
           write(*,*)'Gounaris-Sakurai PionFormFactor new'
           write(10,*)'Gounaris-Sakurai PionFormFactor new'
+        elseif(FF_pion.eq.3)then
+          write(*,*)'RadioMonteCarLow 2 (Strong2020) PionFormFactor'
+          write(10,*)'RadioMonteCarLow 2 (Strong2020) PionFormFactor'
+          if(ivac.ne.0)then
+            write(*,*)'FF_pion=3 contains the vacuum polarisation:'
+     &               ,' set ivac=0'
+            write(10,*)'FF_pion=3 contains the vacuum polarisation:'
+     &               ,' set ivac=0'
+            stop
+          endif
+        elseif(FF_pion.eq.-1)then
+          write(*,*)'Point-like pions: PionFormFactor = 1'
+          write(10,*)'Point-like pions: PionFormFactor = 1'
         else
         write(*,*)'WRONG PionFormFactor switch'
         write(10,*)'WRONG PionFormFactor switch'
@@ -2273,7 +2286,7 @@ c --- input generation parameters ----------------
       read(7,*) fsr       ! ISR only(0), ISR+FSR(1), ISR+INT+FSR(2)
       read(7,*) fsrnlo    ! yes(1), no(0)
       read(7,*) ivac      ! no(0),yes; by Fred Jegerlehner(1),yes;by Thomas Teubner(2)
-      read(7,*) FF_Pion   ! KS Pionformfactor(0), GS Pionformfactor(1) old, GS Pionformfactor new(2)
+      read(7,*) FF_Pion   ! KS Pionformfactor(0), GS Pionformfactor(1) old, GS Pionformfactor new(2), RMCL2(3), F=1(-1)
       read(7,*) f0_model  ! f0+f0(600): KK model(0), no structure(1), no f0+f0(600)(2), f0 KLOE(3)
       read(7,*) FF_kaon   ! KaonFormFactor constrained (0),KaonFormFactor unconstrained (1),KaonFormFactor old (2)
       read(7,*) narr_res  ! no narrow resonances (0), J/Psi (1), Psi(2S) (2) (narro resonances only for pion = 0, 1, 6, 7
@@ -2852,6 +2865,12 @@ c
            grid_qq(ii)   = qq1
            grid_ffpi(ii) = PionFormFactor_ex(qq1)
           enddo
+        elseif((FF_pion.eq.3).or.(FF_pion.eq.-1))then !-- RMCL2, F=1 --
+c          rho mass and width of the RMCL2 F_pi: they also set the Q2
+c          sampling around the rho peak
+           m_rho0_pion = 0.77456d0
+           g_rho0_pion = 0.14832d0
+           PionFormFactor_Sp = PionFormFactor(Sp)
         endif
       endif
 c
@@ -4025,7 +4044,8 @@ c --- resonances (pion form factor) and at Q2->Sp (soft photon).
 c
       elseif(pion.eq.1)then
 c
-        if((FF_pion.eq.0).or.(FF_pion.eq.1)) then 
+        if((FF_pion.eq.0).or.(FF_pion.eq.1).or.(FF_pion.eq.3)
+     &     .or.(FF_pion.eq.-1)) then 
            fak4 = 1.d0/320.d0
            fak6 = 1.d0/320.d0
         endif
@@ -7491,6 +7511,7 @@ c **********************************************************************
       integer nnn
       double precision a         
       complex*16 BW,BW_rho,BW_GS,BW_om,c_sum,appr_sum,BW_GS_09,tail_sum
+      complex*16 PionFF_RMCL2
  
       c_sum = appr_sum(a)
 
@@ -7521,7 +7542,10 @@ c
      1                /(grid_qq(nnn+1)-grid_qq(nnn)) * a
      2  + (grid_ffpi(nnn)*grid_qq(nnn+1)-grid_ffpi(nnn+1)*grid_qq(nnn))
      3    /(grid_qq(nnn+1)-grid_qq(nnn))
-
+      elseif(FF_Pion.eq.3)then ! RadioMonteCarLow 2 (fpi_rmcl2.f)
+       PionFormFactor = PionFF_RMCL2(a)
+      elseif(FF_Pion.eq.-1)then ! point-like pions
+       PionFormFactor = dcmplx(1.d0,0.d0)
       else
         write(6,*)' Wrong pion FF switch'
       endif
