@@ -94,6 +94,41 @@ cd eemmg-lib && make clean && make
 
 8. **Description.** Read `phokhara10.0.pdf` (source: `phokhara10.0.tex`).
 
+9. **RadioMonteCarLow 2 cuts.** `rmcl2_cuts.F` holds the event selections of
+   the RadioMonteCarLow 2 (Strong2020) scenarios. They are applied to every
+   event after `testcuts` (`rmcl2_testcuts`). The scenario is chosen when
+   building:
+
+   ```bash
+   make RMCL2=KLOE-SA   # -> phokhara_KLOE-SA
+   make rmcl2           # -> phokhara_CMD phokhara_KLOE-SA phokhara_KLOE-LA phokhara_B phokhara_BES3
+   ```
+
+   Plain `make` builds `phokhara`, which applies no RMCL2 cut, so results and
+   the test suite are unchanged. An RMCL2 executable prints `RMCL2 cuts: <scenario>`
+   at the first event, on the screen and in `phokhara.out`. Polar angles are
+   measured from the e⁻ beam (−z). Particles 6 and 7 are μ⁺/π⁺ and μ⁻/π⁻. The
+   cuts are those of RadioMonteCarLow 2:
+
+   | scenario | √s | channel (`ph0`) | cuts |
+   |---|---|---|---|
+   | `CMD` | 0.7 GeV | μ⁺μ⁻, π⁺π⁻ (1) | 1 < θ_avg < π−1 rad, \|p⃗±\| > 0.45 E_beam, ξ = \|θ₊+θ₋−π\| < 0.25 rad, Δφ = \|\|φ₊−φ₋\|−π\| < 0.15 rad |
+   | `KLOE-SA` | 1.02 GeV | μ⁺μ⁻γ, π⁺π⁻γ (0) | 50° < θ± < 130°, \|p_z±\| > 90 MeV or p_T± > 160 MeV; θ of −(p⃗₊+p⃗₋) < 15° or > 165°; 0.35 < M²_XX < 0.95 GeV² |
+   | `KLOE-LA` | 1.02 GeV | μ⁺μ⁻γ, π⁺π⁻γ (0) | the same tracks; a photon with 50° < θ_γ < 130°, E_γ > 20 MeV; 0.10 < M²_XX < 0.85 GeV² |
+   | `B` | 10 GeV | μ⁺μ⁻γ, π⁺π⁻γ (0) | 0.65 < θ± < 2.75 rad, \|p⃗±\| > 1 GeV; γ⁽ʰ⁾ = the hardest photon with 0.6 < θ_γ < 2.7 rad, E_γ > 3 GeV; angle(γ⁽ʰ⁾, −(p⃗₊+p⃗₋)) < 0.3 rad; M_XXγ⁽ʰ⁾ > 8 GeV |
+   | `BES3` | 4 GeV | μ⁺μ⁻γ, π⁺π⁻γ (0) | \|cos θ±\| < 0.93, p_T± > 0.3 GeV; a photon is accepted with \|cos θ_γ\| < 0.8 and E_γ > 25 MeV, or 0.86 < \|cos θ_γ\| < 0.92 and E_γ > 50 MeV; exactly one accepted photon with E_γ > 0.4 GeV |
+
+   The input card sets √s, and its own cuts must not cut into the scenario.
+   Use 0–180° for the photon and track angles and 0 for the
+   hadrons(muons)-γ mass. The card's minimal photon energy must be below every
+   photon the scenario keeps. For example, use 0 for `CMD`, 0.02 GeV for KLOE,
+   1 GeV for `B` and 0.1 GeV for `BES3`. The M²_XX range can be the scenario's
+   (KLOE) or open.
+
+   The cuts follow P. Petit Rosas's Strong2020 implementation
+   (github.com/paupetitrosas/PHOKARA_10.0). Their definitions are aligned with
+   those of the CEEX Monte Carlo, against which they were checked.
+
 ## Troubleshooting
 
 At start-up the FF library may print

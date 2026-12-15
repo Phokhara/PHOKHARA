@@ -1771,6 +1771,7 @@ c --- 4-momenta in the CMS frame ---
       
 c
       call testcuts(0,accepted)
+      call rmcl2_testcuts(0,accepted)
 c
       if (accepted) then
 c  
@@ -1923,6 +1924,7 @@ c --- 4-momenta in the CMS frame ---
       endif
 c --- tests cuts ---
       call testcuts(1,accepted)
+      call rmcl2_testcuts(1,accepted)
 c --- value of the integrand ---
       if (accepted) then
 c ---
@@ -2132,6 +2134,7 @@ c --- 4-momenta in the CMS frame ------
       endif      
 c --- tests cuts ---
       call testcuts(2,accepted)
+      call rmcl2_testcuts(2,accepted)
 c --- value of the integrand ---
       if (accepted) then
 c --- helicity amplitudes ---
