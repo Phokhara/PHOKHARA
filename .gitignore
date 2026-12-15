@@ -19,5 +19,6 @@
 # Results of failed modes, written by test/testscript
 /test/fail.mode*/
 /.gvmd_build
+/.ceex_build
 /gvmd/*.o
 /gvmd/*.mod

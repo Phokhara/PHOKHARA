@@ -97,11 +97,13 @@ c M^2_xx = (p6+p7)^2
      &           - (momenta(6,2)+momenta(7,2))**2
      &           - (momenta(6,3)+momenta(7,3))**2
       end
-c photon slot ig (3 or 4) holds a photon
+c slot ig holds a photon: 3, 4; CEEX events (ceex_phokhara.f) also use
+c 12, 13, 14. Slots 5-11 are other particles.
       logical function rmcl2_has_photon(ig)
       include 'phokhara_10.0.inc'
       integer ig
-      rmcl2_has_photon = momenta(ig,0).gt.0.d0
+      rmcl2_has_photon = (ig.le.4 .or. ig.ge.12)
+     &     .and. momenta(ig,0).gt.0.d0
       end
 c ----------------------------------------------------------------------
 c --- CMD: theta_avg in [1, pi-1] rad, |p+-| > 0.45 E_beam,
@@ -179,7 +181,7 @@ c ----------------------------------------------------------------------
       mxx2 = rmcl2_mxx2()
       if (.not.(mxx2.gt.0.10d0.and.mxx2.lt.0.85d0)) return
       tag = .false.
-      do ig = 3,4
+      do ig = 3,14
          if (rmcl2_has_photon(ig)) then
             thg = rmcl2_th(ig)*180.d0/pi
             if (thg.gt.50.d0.and.thg.lt.130.d0
@@ -209,7 +211,7 @@ c ----------------------------------------------------------------------
 c     hardest photon inside the acceptance
       ih = 0
       emax = 0.d0
-      do ig = 3,4
+      do ig = 3,14
          if (rmcl2_has_photon(ig)) then
             thg = rmcl2_th(ig)
             if (thg.gt.0.6d0.and.thg.lt.2.7d0
@@ -255,7 +257,7 @@ c ----------------------------------------------------------------------
      &     .and.abs(rmcl2_cth(7)).lt.0.93d0
      &     .and.rmcl2_pt(6).gt.0.3d0.and.rmcl2_pt(7).gt.0.3d0)) return
       nhard = 0
-      do ig = 3,4
+      do ig = 3,14
          if (rmcl2_has_photon(ig)) then
             acg = abs(rmcl2_cth(ig))
             eg  = momenta(ig,0)
@@ -542,7 +544,7 @@ c ---       tagged photon: the hardest with 50 < theta < 130 deg and
 c ---       E > 0.02 GeV (CEEX find_itag)
             itag = 0
             emax = 0.d0
-            do ig = 3,4
+            do ig = 3,14
                if (rmcl2_has_photon(ig)) then
                   thg = rmcl2_th(ig)*d2r
                   eg = momenta(ig,0)
@@ -583,7 +585,7 @@ c ---       E > 0.02 GeV (CEEX find_itag)
 c ---    B and BES3: gamma^(h), the hardest accepted photon
          itag = 0
          emax = 0.d0
-         do ig = 3,4
+         do ig = 3,14
             if (rmcl2_has_photon(ig)) then
                eg = momenta(ig,0)
                if (iscen.eq.4) then
@@ -640,6 +642,35 @@ c ---    B and BES3: gamma^(h), the hardest accepted photon
             call rmcl2_hfill(14,thavg,n,wgt)
          endif
       endif
+      end
+c ----------------------------------------------------------------------
+c multiply the histogram weights by f (CEEX events: filled with weight 1
+c before the normalisation is known)
+      subroutine rmcl2_histo_scale(f)
+      double precision f
+      integer maxh,maxb
+      parameter (maxh = 18, maxb = 600)
+      double precision hw(maxb,maxh,0:2),hw2(maxb,maxh,0:2)
+      double precision hlo(maxh),hhi(maxh)
+      integer nh,nbin(maxh)
+      logical booked
+      common /rmcl2_h/ hw,hw2,hlo,hhi,nh,nbin,booked
+      integer j,k,n
+      do n = 0,2
+         do k = 1,maxh
+            do j = 1,maxb
+               hw(j,k,n)  = hw(j,k,n)*f
+               hw2(j,k,n) = hw2(j,k,n)*f**2
+            enddo
+         enddo
+      enddo
+      end
+c ----------------------------------------------------------------------
+c the scenario of this build, ' ' for none
+      subroutine rmcl2_scenario_name(c)
+      character*8 c,name(0:5)
+      data name /' ','CMD','KLOE-SA','KLOE-LA','B','BES3'/
+      c = name(RMCL2_SCENARIO)
       end
 c ----------------------------------------------------------------------
 c write the histograms: per multiplicity n the mean weight over count(n)

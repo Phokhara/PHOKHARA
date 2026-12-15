@@ -120,16 +120,35 @@ gvmd/modInts.o: gvmd/modInts.f90 $(wildcard gvmd/ints*.f90) .gvmd_build
 $(filter-out gvmd/modInts.o,$(GVMD_LOOP_OBJECTS)): gvmd/%.o: gvmd/%.f90 gvmd/modInts.o
 	$(FC) $(FFLAGS) -Igvmd -c $< -o $@
 
+# CEEX (README, item 12), switched on by the optional ceex line of the
+# input card: its shared library, built by `make lib` in the CEEX checkout
+#   make CEEX=/path/to/CEEX rmcl2
+# Without CEEX=, ceex_stub.f stands in and stops a run that asks for it.
+# The choice is kept in .ceex_build, so that changing it relinks.
+CEEX ?=
+ifneq ($(CEEX),)
+CEEX_LIB = $(CEEX)/build/lib
+ifeq ($(wildcard $(CEEX_LIB)/libceex.so),)
+$(error no $(CEEX_LIB)/libceex.so: run `make lib` in $(CEEX))
+endif
+CEEX_OBJECTS = ceex_phokhara.o
+CEEX_LINK = -L$(CEEX_LIB) -Wl,-rpath,$(CEEX_LIB) -lceex
+else
+CEEX_OBJECTS = ceex_phokhara.o ceex_stub.o
+CEEX_LINK =
+endif
+$(shell echo "$(CEEX)" | cmp -s - .ceex_build || echo "$(CEEX)" > .ceex_build)
+
 # the include file is in every common block
-phokhara_10.0.o virtualpions.o: phokhara_10.0.inc
+phokhara_10.0.o virtualpions.o ceex_phokhara.o: phokhara_10.0.inc
 
-PHOKHARA_OBJECTS = ranlux_fort.o ranlxd.o phokhara_10.0.o $(OBJ) $(test_OBJECTS) $(GVMD_OBJECTS)
+PHOKHARA_OBJECTS = ranlux_fort.o ranlxd.o phokhara_10.0.o $(OBJ) $(test_OBJECTS) $(GVMD_OBJECTS) $(CEEX_OBJECTS)
 
-phokhara: $(PHOKHARA_OBJECTS) rmcl2_cuts_none.o $(LIBDIR)/libqcdloop1.so .gvmd_build
-	$(F77) -o $@ $(filter-out .gvmd_build,$^) $(RPATH) $(LINKCERN) $(LINK) $(GVMD_LINK)
+phokhara: $(PHOKHARA_OBJECTS) rmcl2_cuts_none.o $(LIBDIR)/libqcdloop1.so .gvmd_build .ceex_build
+	$(F77) -o $@ $(filter-out .gvmd_build .ceex_build,$^) $(RPATH) $(LINKCERN) $(LINK) $(GVMD_LINK) $(CEEX_LINK)
 
-$(RMCL2_EXES): phokhara_%: $(PHOKHARA_OBJECTS) rmcl2_cuts_%.o $(LIBDIR)/libqcdloop1.so .gvmd_build
-	$(F77) -o $@ $(filter-out .gvmd_build,$^) $(RPATH) $(LINKCERN) $(LINK) $(GVMD_LINK)
+$(RMCL2_EXES): phokhara_%: $(PHOKHARA_OBJECTS) rmcl2_cuts_%.o $(LIBDIR)/libqcdloop1.so .gvmd_build .ceex_build
+	$(F77) -o $@ $(filter-out .gvmd_build .ceex_build,$^) $(RPATH) $(LINKCERN) $(LINK) $(GVMD_LINK) $(CEEX_LINK)
 
 rmcl2: $(RMCL2_EXES)
 

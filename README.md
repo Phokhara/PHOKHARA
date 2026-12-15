@@ -189,6 +189,64 @@ cd eemmg-lib && make clean && make
     The parameters are those of CEEX's `CEEX_GVMD_SET=phk_final`. Run CEEX
     with `CEEX_FPI=gvmd` to put the same form factor on its trees.
 
+12. **CEEX.** The input card can hand the run to the CEEX Monte Carlo, which
+    then generates unweighted events at LO, NLO, LO+resummation or
+    NLO+resummation (up to 5 photons) for μ⁺μ⁻, π⁺π⁻ (CMD) and μ⁺μ⁻γ, π⁺π⁻γ
+    (KLOE, B, BES3). The switch is a second optional line after the closing
+    dashed line of the input card, below the one of item 11, with a third for
+    more CEEX flags:
+
+    ```
+    -----------------------------------------------------------
+    0             ------------- gvmd: no(0), ISR(1), ISR+FSR(2)
+    2             ------------- ceex: no(0), fixed order(1), resummation(2)
+    "--nphmax=3"  ------------- more CEEX flags, optional
+    ```
+
+    Without these lines, ceex = 0, so existing cards are unchanged.
+
+    **Build.** CEEX is linked as a shared library, for the scenario
+    executables of item 9:
+
+    ```
+    make lib                             # in the CEEX checkout -> build/lib/libceex.so
+    make CEEX=/path/to/CEEX rmcl2        # here; add GVMD=1 COLLIER=... for PHOKHARA's own GVMD loops
+    ```
+
+    Use the same gfortran (≥ 13.3) for both. A build without `CEEX=` stops
+    any run that asks for `ceex = 1, 2`.
+
+    **What CEEX takes from the card:**
+
+    | card | CEEX |
+    |---|---|
+    | number of events | unweighted events to generate (not trials) |
+    | events to determine the maximum | trials of the maximum search (100000 is CEEX's default) |
+    | printing | 0: none; 1: `writeevent` format in the output file, with the weight; 2: HepMC3, `ceex_events.hepmc3_0` |
+    | `ph0` | 0: one tagged photon; 1 or −1: none (`CMD`) |
+    | `nlo` | 0: LO; 1: NLO |
+    | soft photon cutoff w | E_min = w √s |
+    | channel | 0: μ⁺μ⁻; 1: π⁺π⁻ |
+    | `FF_pion` | 3: RadioMonteCarLow 2; −1: F_π = 1; 4: GVMD |
+    | `gvmd` | GVMD loops, CEEX's own (no `GVMD=1` needed) |
+    | CMS energy, `seed.dat` | √s, seed |
+
+    CEEX always has ISR, FSR and their interference: the card must say
+    `fsr = 2` and, at NLO, IFSNLO = 1 (and full NLO = 1 for pions). Settings
+    CEEX does not have stop the run with a message. The acceptance is that of
+    the scenario the executable was built for: **the experimental cuts of the
+    card are not used.**
+
+    **Output.** Events have weight ±1 (beyond 1 for the rare overweight
+    events). Each event goes through PHOKHARA's RMCL2 cuts, which must accept
+    it, and into `rmcl2_histograms.dat`; PHOKHARA's own histograms are not
+    filled. `phokhara.out` (or the output file, with printing = 1) has the
+    number of events and trials, the efficiency, σ from the events and
+    `sigma_MC`, σ from all trials. CEEX's log is in `ceex_output/`. Photons
+    3 to 5 are particles 12 to 14 of `momenta`. An example card is
+    `input_ceex.dat` (KLOE-LA, π⁺π⁻γ, NLO with resummation): copy it to
+    `input_10.0.dat`.
+
 ## Troubleshooting
 
 At start-up the FF library may print

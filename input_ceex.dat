@@ -1,0 +1,80 @@
+-------------- Generation parameters -------------------------------
+10000      ------------- number of generated events
+100000      ------------- events to determine the maximum
+"out.dat"     ------------- output file
+0             ------------- printing(1), nonprinting(0) generated events
+0            -------------  ph0  Born: 1ph(0), Born: 0ph(1), only Born: 0ph(-1)
+1            -------------  1 photon : Born(0), NLO(1)
+1            -------------  full NLO : No(0), Yes(1)
+1d-5       ------------- soft photon cutoff
+1         mu+mu-(0), pi+pi-(1)
+2             ------------- ISR only(0), ISR+FSR(1), ISR+INT+FSR(2)
+1             ------------- IFSNLO: no(0), yes(1)
+0             ------------- ivac
+3             ------------- FF_pion
+2             ------------- f0_model: no f0 (2)
+2             ------------- FF_kaon
+0             ------------- narr_res
+0              ------------- FF_pp
+1             ------------- FF_Pgg
+0            -------------- chi_sw
+0            --------------be_r
+-------------- Collider parameter ----------------------------------
+1.02d0        GeV ---------- CMS-Energy
+0.001d0          GeV ---------- beamres - beam resolution
+-------------- Experimental cuts -----------------------------------
+0.d0    GeV^2 -------- minimal hadrons(muons)-gamma-inv. mass squared
+0.1d0    GeV^2 -------- minimal inv. mass squared of the hadrons(muons)
+0.85d0    GeV^2 -------- maximal inv. mass squared of the hadrons(muons)
+0.02d0   GeV ---------- minimal photon energy/missing energy
+50d0   grad --------- minimal photon angle/missing momentum angle
+130d0  grad --------- maximal photon angle/missing momentum angle
+50d0    grad --------- minimal pions(muons,nucleons,kaons) angle
+130d0  grad --------- maximal pions(muons,nucleons,kaons) angle
+-------------- Histograms ------------------------------------------
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+" "
+0.d0,1.0d0,20
+-----------------------------------------------------------
+0             ------------- gvmd: GVMD loops no(0), ISR(1), ISR+FSR(2)
+2             ------------- ceex: no(0), fixed order(1), resummation(2)
+" "           ------------- more CEEX flags

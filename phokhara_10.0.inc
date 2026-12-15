@@ -150,6 +150,11 @@ c --------------------------- flags ----------------------------------
 c GVMD loops (pi+pi-gamma at NLO): none (0), ISR (1), ISR+FSR (2)
       integer gvmd
       common/gvmdflag/gvmd
+c CEEX: none (0), fixed order (1), resummation (2); more CEEX flags
+      integer ceex
+      character*200 ceex_flags
+      common/ceexflag/ceex
+      common/ceexflagc/ceex_flags
 c ------------------------ generation -----------------------------
       common /generation/onemb2c2
 c-----------------------Nucleons Common FF_pp=1-------------------------

@@ -241,6 +241,12 @@ c --- input parameters ----------------------------
       call input(nges,nm,outfile)
 c      energi_m=sqrt(Sp)
 
+c --- the card hands the run to CEEX (ceex_phokhara.f) ---------------
+      if(ceex.ne.0)then
+         call ceex_generate(nges,nm,outfile)
+         stop
+      endif
+
 c --- open output file for generated momenta ------
       if(iprint.ne.0) open (10,file=outfile,status='new')
 
@@ -2330,12 +2336,28 @@ c --- read histogram paremeters -------------------
          read(7,*) title(i)
          read(7,*) xlow(i),xup(i),bins(i)
       enddo
-c --- optional line after the closing one: GVMD loops (0 if absent) ---
+c --- optional lines after the closing one: GVMD loops, CEEX, more CEEX
+c     flags in quotes (0, 0, none if absent) ---
       gvmd = 0
+      ceex = 0
+      ceex_flags = ' '
       read(7,*,iostat=ios)
       if(ios.eq.0)then
          read(7,*,iostat=ios) gvmd
          if(ios.ne.0) gvmd = 0
+      endif
+      if(ios.eq.0)then
+         read(7,*,iostat=ios) ceex
+         if(ios.ne.0) ceex = 0
+      endif
+      if(ios.eq.0)then
+         read(7,*,iostat=ios) ceex_flags
+         if(ios.ne.0) ceex_flags = ' '
+      endif
+      if((ceex.lt.0).or.(ceex.gt.2))then
+       write(*,*)'ceex: no(0), fixed order(1), resummation(2)'
+       write(10,*)'ceex: no(0), fixed order(1), resummation(2)'
+       stop
       endif
       close(7)
 c
@@ -2392,6 +2414,8 @@ c
       do i=1,4
         sm(i)=p1(i)+p2(i)
       enddo
+
+      if(ceex.ne.0) return                 ! the rest sets up PHOKHARA's own generation
       
       if((pion.ne.1).and.(nlo2.eq.1))then
          write(*,*)'nlo2=1 allowed only for 2pi mode (pion=1)'
