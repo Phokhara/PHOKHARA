@@ -7,7 +7,7 @@ include $(ROOT_DIR)eemmg-lib/Makefile.inc
 CC=gcc
 F77=gfortran
 FC=gfortran
-test_SOURCES = virtualpions.f fpi_rmcl2.f momenta_quad.f virt_pions/prog.f virt_pions/dotprod_QUAD.f virt_pions/tensor_redux_Bij_new_Re_Com_QUAD.f virt_pions/tensor_redux_Cij_new_Re_Com_G_QUAD.f virt_pions/tensor_redux_Dij_new_Re_Com_G_QUAD.f virt_pions/tensor_redux_Eij_new_Re_Com_G_QUAD_Pentabox.f virt_pions/QUADE0FunctionsG.f virt_pions/Pentabox_full_isrHelSum_temp.f virt_pions/cross_ISRHelSum_temp.f virt_pions/Pentabox_PIFSRHelSum_temp.f virt_pions/cross_FSRHelSum_temp.f  hard_soft_part/one_photon.f hard_soft_part/soft_integrals.f virt_pions/test_vFSR.f virt_pions/dotprod.f virt_pions/tensor_redux_Bij_new_Re_Com.f virt_pions/tensor_redux_Cij_new_Re_Com_G.f virt_pions/tensor_redux_Dij_new_Re_Com_G.f virt_pions/test_vFSRcr.f  hard_soft_part/ISRcurrent_no_mass_terms.f
+test_SOURCES = virtualpions.f fpi_rmcl2.f gvmd_ff.f momenta_quad.f virt_pions/prog.f virt_pions/dotprod_QUAD.f virt_pions/tensor_redux_Bij_new_Re_Com_QUAD.f virt_pions/tensor_redux_Cij_new_Re_Com_G_QUAD.f virt_pions/tensor_redux_Dij_new_Re_Com_G_QUAD.f virt_pions/tensor_redux_Eij_new_Re_Com_G_QUAD_Pentabox.f virt_pions/QUADE0FunctionsG.f virt_pions/Pentabox_full_isrHelSum_temp.f virt_pions/cross_ISRHelSum_temp.f virt_pions/Pentabox_PIFSRHelSum_temp.f virt_pions/cross_FSRHelSum_temp.f  hard_soft_part/one_photon.f hard_soft_part/soft_integrals.f virt_pions/test_vFSR.f virt_pions/dotprod.f virt_pions/tensor_redux_Bij_new_Re_Com.f virt_pions/tensor_redux_Cij_new_Re_Com_G.f virt_pions/tensor_redux_Dij_new_Re_Com_G.f virt_pions/test_vFSRcr.f  hard_soft_part/ISRcurrent_no_mass_terms.f
 test_OBJECTS := $(test_SOURCES:%.f=%.o)
 
 # All libraries are looked up relative to ROOT_DIR, so the code compiles
@@ -89,13 +89,47 @@ RMCL2_EXES    = $(addprefix phokhara_,$(RMCL2_SCENARIOS))
 $(RMCL2_OBJECTS): rmcl2_cuts_%.o: rmcl2_cuts.F phokhara_10.0.inc
 	$(F77) $(FFLAGS) -DRMCL2_SCENARIO=$(rmcl2_id_$*) -c $< -o $@
 
-PHOKHARA_OBJECTS = ranlux_fort.o ranlxd.o phokhara_10.0.o $(OBJ) $(test_OBJECTS)
+# GVMD two-photon-exchange loops for pi+pi-gamma at NLO (P. Petit Rosas,
+# gvmd/), switched on by the optional last line of the input card
+# (gvmd = 1 ISR, 2 ISR+FSR). They need the COLLIER library:
+#   make GVMD=1 COLLIER=/collier/prefix   (prefix/include/collier.mod and
+#                                          prefix/lib/libcollier.so)
+# Without GVMD=1, gvmd_stub.f stands in and stops a run that asks for them.
+# The cof*FSR.f90 files need several GB of memory to compile.
+# The choice is kept in .gvmd_build, so that changing it relinks.
+GVMD ?= 0
+GVMD_LOOP_OBJECTS = gvmd/modInts.o gvmd/gvmd_init.o gvmd/GVMDISR.o gvmd/GVMDFSR.o \
+  gvmd/AmpMM.o gvmd/AmpMN.o gvmd/AmpMMFSR.o gvmd/AmpMNFSR.o \
+  gvmd/cofMM.o gvmd/cofMN.o gvmd/cofMMFSR.o gvmd/cofMNFSR.o
+ifeq ($(GVMD),1)
+ifeq ($(COLLIER),)
+$(error GVMD=1 needs COLLIER=<prefix of the COLLIER installation>)
+endif
+GVMD_OBJECTS = $(GVMD_LOOP_OBJECTS)
+GVMD_LINK = -L$(COLLIER)/lib -Wl,-rpath,$(COLLIER)/lib -lcollier
+else
+GVMD_OBJECTS = gvmd_stub.o
+GVMD_LINK =
+endif
+$(shell echo "$(GVMD) $(COLLIER)" | cmp -s - .gvmd_build || echo "$(GVMD) $(COLLIER)" > .gvmd_build)
 
-phokhara: $(PHOKHARA_OBJECTS) rmcl2_cuts_none.o $(LIBDIR)/libqcdloop1.so
-	$(F77) -o $@ $^ $(RPATH) $(LINKCERN) $(LINK)
+# modInts (with the included ints*.f90) holds the COLLIER calls; its module
+# file goes to gvmd/, where the other GVMD sources find it
+gvmd/modInts.o: gvmd/modInts.f90 $(wildcard gvmd/ints*.f90) .gvmd_build
+	$(FC) $(FFLAGS) -I$(COLLIER)/include -Jgvmd -c $< -o $@
+$(filter-out gvmd/modInts.o,$(GVMD_LOOP_OBJECTS)): gvmd/%.o: gvmd/%.f90 gvmd/modInts.o
+	$(FC) $(FFLAGS) -Igvmd -c $< -o $@
 
-$(RMCL2_EXES): phokhara_%: $(PHOKHARA_OBJECTS) rmcl2_cuts_%.o $(LIBDIR)/libqcdloop1.so
-	$(F77) -o $@ $^ $(RPATH) $(LINKCERN) $(LINK)
+# the include file is in every common block
+phokhara_10.0.o virtualpions.o: phokhara_10.0.inc
+
+PHOKHARA_OBJECTS = ranlux_fort.o ranlxd.o phokhara_10.0.o $(OBJ) $(test_OBJECTS) $(GVMD_OBJECTS)
+
+phokhara: $(PHOKHARA_OBJECTS) rmcl2_cuts_none.o $(LIBDIR)/libqcdloop1.so .gvmd_build
+	$(F77) -o $@ $(filter-out .gvmd_build,$^) $(RPATH) $(LINKCERN) $(LINK) $(GVMD_LINK)
+
+$(RMCL2_EXES): phokhara_%: $(PHOKHARA_OBJECTS) rmcl2_cuts_%.o $(LIBDIR)/libqcdloop1.so .gvmd_build
+	$(F77) -o $@ $(filter-out .gvmd_build,$^) $(RPATH) $(LINKCERN) $(LINK) $(GVMD_LINK)
 
 rmcl2: $(RMCL2_EXES)
 
@@ -106,5 +140,5 @@ seed_prod: seed_prod.o ranlux_fort.o ranlxd.o
 	$(F77) -o $@ $^
 
 clean:
-	rm -f *.o phokhara $(RMCL2_EXES) seed_prod testlxf
+	rm -f *.o gvmd/*.o gvmd/*.mod phokhara $(RMCL2_EXES) seed_prod testlxf
 

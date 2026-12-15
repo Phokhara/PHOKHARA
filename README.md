@@ -143,6 +143,40 @@ cd eemmg-lib && make clean && make
     F_π of the CEEX Monte Carlo (`SCRIPTS/fpi.f90`) in GeV, also defined below
     the ππ threshold; the two agree to 1e-14 for −1 < q² < 100 GeV².
 
+11. **GVMD.** P. Petit Rosas's generalised vector-meson dominance (GVMD) for
+    π⁺π⁻γ at NLO, from arXiv:2603.13171, as in his code's final version
+    (9a842dd, "GVMD final sync"):
+
+    * `FF_pion = 4`: the GVMD form factor (`gvmd_ff.f`). It is the sum of ρ, ρ′
+      and ω, F(q²) = Σ a_v Λ_v/(Λ_v − q²) with Λ_v = m_v² − i m_v Γ_v.
+    * `gvmd`: GVMD in the two-photon-exchange loops (`gvmd/`). The switch is
+      an optional line after the closing dashed line of the input card:
+
+      ```
+      -----------------------------------------------------------
+      2             ------------- gvmd: no(0), ISR(1), ISR+FSR(2)
+      ```
+
+      Without that line, gvmd = 0, so existing cards are unchanged.
+      `gvmd = 1, 2` requires `pion = 1`, `FF_pion = 4`, `nlo = nlo2 = 1` and
+      `ph0 = 0`.
+
+    The loops use the [COLLIER](https://collier.hepforge.org) library, so
+    they are built only on request:
+
+    ```
+    make GVMD=1 COLLIER=/path/to/collier   # needs include/collier.mod, lib/libcollier.so
+    make GVMD=1 COLLIER=/path/to/collier rmcl2
+    ```
+
+    COLLIER must have been built with the same gfortran. Compiling the
+    `gvmd/cof*.f90` files takes up to 2.6 GB of memory and over a minute
+    each, so don't build them with a high `-j` on a small machine. A build
+    without `GVMD=1` stops any run that asks for `gvmd = 1, 2`.
+
+    The parameters are those of CEEX's `CEEX_GVMD_SET=phk_final`. Run CEEX
+    with `CEEX_FPI=gvmd` to put the same form factor on its trees.
+
 ## Troubleshooting
 
 At start-up the FF library may print

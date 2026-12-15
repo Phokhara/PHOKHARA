@@ -147,6 +147,9 @@ c --------------------------- Maxima ---------------------------------
 c --------------------------- flags ----------------------------------
       common/flags/nlo,ph0,pion,fsr,fsrnlo,ivac,FF_Pion,f0_model,
      & FF_kaon,narr_res,FF_pp,chi_sw,chi_pion,be_r,FF_Pgg,nlo2
+c GVMD loops (pi+pi-gamma at NLO): none (0), ISR (1), ISR+FSR (2)
+      integer gvmd
+      common/gvmdflag/gvmd
 c ------------------------ generation -----------------------------
       common /generation/onemb2c2
 c-----------------------Nucleons Common FF_pp=1-------------------------

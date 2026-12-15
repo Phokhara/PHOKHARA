@@ -1236,6 +1236,18 @@ c -----------------
         elseif(FF_pion.eq.-1)then
           write(*,*)'Point-like pions: PionFormFactor = 1'
           write(10,*)'Point-like pions: PionFormFactor = 1'
+        elseif(FF_pion.eq.4)then
+          write(*,*)'GVMD PionFormFactor (rho, rho'', omega)'
+          write(10,*)'GVMD PionFormFactor (rho, rho'', omega)'
+          if(gvmd.eq.1)then
+            write(*,*)'GVMD in the ISR two-photon-exchange loops'
+            write(10,*)'GVMD in the ISR two-photon-exchange loops'
+          elseif(gvmd.eq.2)then
+            write(*,*)'GVMD in the ISR and FSR two-photon-exchange',
+     &                ' loops'
+            write(10,*)'GVMD in the ISR and FSR two-photon-exchange',
+     &                ' loops'
+          endif
         else
         write(*,*)'WRONG PionFormFactor switch'
         write(10,*)'WRONG PionFormFactor switch'
@@ -2201,7 +2213,7 @@ c --- input parameters -------------------------------------------------
 c ======================================================================
       subroutine input(nges,nm,outfile)
       include 'phokhara_10.0.inc'
-      integer nm,i,jj,kk,ii
+      integer nm,i,jj,kk,ii,ios
       integer*8 nges
       character outfile*20
       real*8 E,lll,qq1,soft,soft_isr_an
@@ -2286,7 +2298,7 @@ c --- input generation parameters ----------------
       read(7,*) fsr       ! ISR only(0), ISR+FSR(1), ISR+INT+FSR(2)
       read(7,*) fsrnlo    ! yes(1), no(0)
       read(7,*) ivac      ! no(0),yes; by Fred Jegerlehner(1),yes;by Thomas Teubner(2)
-      read(7,*) FF_Pion   ! KS Pionformfactor(0), GS Pionformfactor(1) old, GS Pionformfactor new(2), RMCL2(3), F=1(-1)
+      read(7,*) FF_Pion   ! KS Pionformfactor(0), GS Pionformfactor(1) old, GS Pionformfactor new(2), RMCL2(3), F=1(-1), GVMD(4)
       read(7,*) f0_model  ! f0+f0(600): KK model(0), no structure(1), no f0+f0(600)(2), f0 KLOE(3)
       read(7,*) FF_kaon   ! KaonFormFactor constrained (0),KaonFormFactor unconstrained (1),KaonFormFactor old (2)
       read(7,*) narr_res  ! no narrow resonances (0), J/Psi (1), Psi(2S) (2) (narro resonances only for pion = 0, 1, 6, 7
@@ -2314,6 +2326,13 @@ c --- read histogram paremeters -------------------
          read(7,*) title(i)
          read(7,*) xlow(i),xup(i),bins(i)
       enddo
+c --- optional line after the closing one: GVMD loops (0 if absent) ---
+      gvmd = 0
+      read(7,*,iostat=ios)
+      if(ios.eq.0)then
+         read(7,*,iostat=ios) gvmd
+         if(ios.ne.0) gvmd = 0
+      endif
       close(7)
 c
 c --- input couplings, masses and meson widths ---
@@ -2374,6 +2393,31 @@ c
          write(*,*)'nlo2=1 allowed only for 2pi mode (pion=1)'
          write(10,*)'nlo2=1 allowed only for 2pi mode (pion=1)'
          stop
+      endif
+
+      if(gvmd.ne.0)then
+       if((gvmd.ne.1).and.(gvmd.ne.2))then
+        write(*,*)'gvmd: no(0), ISR(1), ISR+FSR(2)'
+        write(10,*)'gvmd: no(0), ISR(1), ISR+FSR(2)'
+        stop
+       elseif(pion.ne.1)then
+        write(*,*)'GVMD only makes sense for pions!'
+        write(10,*)'GVMD only makes sense for pions!'
+        stop
+       elseif(FF_pion.ne.4)then
+        write(*,*)'GVMD loops need the GVMD form factor, FF_pion=4'
+        write(10,*)'GVMD loops need the GVMD form factor, FF_pion=4'
+        stop
+       elseif((nlo2.ne.1).or.(nlo.ne.1))then
+        write(*,*)'GVMD only with nlo=nlo2=1.'
+        write(10,*)'GVMD only with nlo=nlo2=1.'
+        stop
+       elseif(ph0.ne.0)then
+        write(*,*)'GVMD only implemented for radiative process.'
+        write(10,*)'GVMD only implemented for radiative process.'
+        stop
+       endif
+       call gvmd_init()
       endif
 
       call init_ha
@@ -2870,6 +2914,11 @@ c          rho mass and width of the RMCL2 F_pi: they also set the Q2
 c          sampling around the rho peak
            m_rho0_pion = 0.77456d0
            g_rho0_pion = 0.14832d0
+           PionFormFactor_Sp = PionFormFactor(Sp)
+        elseif(FF_pion.eq.4)then  !------------- GVMD (gvmd_ff.f) -------
+c          rho mass and width of the GVMD form factor (Q2 sampling)
+           m_rho0_pion = 0.77549d0
+           g_rho0_pion = 0.14570d0
            PionFormFactor_Sp = PionFormFactor(Sp)
         endif
       endif
@@ -4045,7 +4094,7 @@ c
       elseif(pion.eq.1)then
 c
         if((FF_pion.eq.0).or.(FF_pion.eq.1).or.(FF_pion.eq.3)
-     &     .or.(FF_pion.eq.-1)) then 
+     &     .or.(FF_pion.eq.-1).or.(FF_pion.eq.4)) then 
            fak4 = 1.d0/320.d0
            fak6 = 1.d0/320.d0
         endif
@@ -7511,7 +7560,7 @@ c **********************************************************************
       integer nnn
       double precision a         
       complex*16 BW,BW_rho,BW_GS,BW_om,c_sum,appr_sum,BW_GS_09,tail_sum
-      complex*16 PionFF_RMCL2
+      complex*16 PionFF_RMCL2,PionFF_GVMD
  
       c_sum = appr_sum(a)
 
@@ -7546,6 +7595,8 @@ c
        PionFormFactor = PionFF_RMCL2(a)
       elseif(FF_Pion.eq.-1)then ! point-like pions
        PionFormFactor = dcmplx(1.d0,0.d0)
+      elseif(FF_Pion.eq.4)then ! GVMD (gvmd_ff.f)
+       PionFormFactor = PionFF_GVMD(a)
       else
         write(6,*)' Wrong pion FF switch'
       endif

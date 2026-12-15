@@ -7,7 +7,11 @@
       real*16    rk1(4),p3fsr(0:3)
       real*16    ISR_Born,born_tr
       complex*32 hel_test,tr_test
-      real*16 trace_result,rel_diff,soft   
+      real*16 trace_result,rel_diff,soft
+      complex*16 ampGVMD,ampGVMDFSR
+      complex*16 s14,s15,s23,s24,s35,m12,m32
+      real*8 dotrr
+      external dotrr   
       complex*32 barpsi_q2_MuT(4),psi_q1_MuT(4)
       complex*32 barpsi_p1_MET(4),psi_p4_MET(4)
       complex*32 virt_finite,Fs,Fq
@@ -158,11 +162,36 @@ c cross
 
       result_virtual_FSR=result_vertex_FSR+result_vertex_FSRcr
 
+c GVMD two-photon-exchange loops (P. Petit Rosas, gvmd/): their change
+c to the F x sQED pentagons above, with e+(p1) e-(p2) pi-(p3) g(p4)
+c pi+(p5) and s_ij = (p_i + p_j)^2
+      ampGVMD = (0.d0,0.d0)
+      ampGVMDFSR = (0.d0,0.d0)
+      if(gvmd.gt.0)then
+        s14 = dcmplx(dotrr(p4d,p4d)+dotrr(p2d,p2d)
+     &       +2.d0*dotrr(p2d,p4d),0.d0)
+        s15 = dcmplx(dotrr(p4d,p4d)+dotrr(q2d,q2d)
+     &       +2.d0*dotrr(p4d,q2d),0.d0)
+        s23 = dcmplx(dotrr(p1d,p1d)+dotrr(q1d,q1d)
+     &       +2.d0*dotrr(p1d,q1d),0.d0)
+        s24 = dcmplx(dotrr(p1d,p1d)+dotrr(p2d,p2d)
+     &       +2.d0*dotrr(p1d,p2d),0.d0)
+        s35 = dcmplx(dotrr(q2d,q2d)+dotrr(q1d,q1d)
+     &       +2.d0*dotrr(q1d,q2d),0.d0)
+        m12 = dcmplx(me**2,0.d0)
+        m32 = dcmplx(mpi**2,0.d0)
+        call ISR_GVMD(ampGVMD,m12,m32,s14,s15,s23,s24,s35)
+        if(gvmd.eq.2)
+     &    call FSR_GVMD(ampGVMDFSR,m12,m32,s14,s15,s23,s24,s35)
+        ampGVMD = ampGVMD + ampGVMDFSR
+      endif
+
 
        trace_result=(4.q0*piq*alpha_q)**3*factor1*
      1 2.q0*REALPART((result_penta_FSRcr+result_penta_FSR)*CONJG(Fs)+
-     2 (result_penta_ISR+result_penta_ISRcr)*CONJG(Fq))/4.q0
-     3 +REALPART(result_virtual_FSR*CONJG(Fs))*32.q0*piq**2*alpha_q**4
+     2 (result_penta_ISR+result_penta_ISRcr)*CONJG(Fq)-
+     3 ampGVMD)/4.q0
+     4 +REALPART(result_virtual_FSR*CONJG(Fs))*32.q0*piq**2*alpha_q**4
 c       print*,'penta=',trace_result
 
        
