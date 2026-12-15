@@ -1419,6 +1419,7 @@ c =================================================
 c --- save histograms -----------------------------
       call endhisto()
       if(pion.ne.9) call endhistoMC()
+      call rmcl2_histo_end()
 c --- value of the cross section ------------------
       sigma0 = 0.d0
       sigma1 = 0.d0
@@ -1811,6 +1812,7 @@ c
 c --- in the second rund ---
          if (i.eq.2) then
       call addiereMC(intezero,Sp,0)
+      call rmcl2_histo(0,intezero)
           if (Mmax(0).lt.inte) write(*,*) 'Warning! Max(0) too small!'
           if (inte.lt.0.d0)   write(*,*) '0ph:Warning! negative weight'
           if (inte.lt.0.d0)   write(*,*) 'inte',inte
@@ -2030,6 +2032,7 @@ c ---
 c --- in the second rund ---
          if (i.eq.2) then
          call addiereMC(inte_s,qq,1)
+         call rmcl2_histo(1,inte_s)
          pom = momenta(6,3)/
      &         dSqrt(momenta(6,1)**2+momenta(6,2)**2+momenta(6,3)**2)
               call addiereMC(inte_s,pom,3)
@@ -2174,6 +2177,7 @@ c ---
 c --- in the second rund ---
          if (i.eq.2) then
          call addiereMC(inte,qq,2)
+         call rmcl2_histo(2,inte)
          pom = momenta(6,3)/
      &         dSqrt(momenta(6,1)**2+momenta(6,2)**2+momenta(6,3)**2)
                call addiereMC(inte,pom,5)

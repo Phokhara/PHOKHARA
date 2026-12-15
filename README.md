@@ -129,6 +129,18 @@ cd eemmg-lib && make clean && make
    (github.com/paupetitrosas/PHOKARA_10.0). Their definitions are aligned with
    those of the CEEX Monte Carlo, against which they were checked.
 
+    **Histograms.** A scenario build also writes `rmcl2_histograms.dat`, the
+    scenario's distributions with CEEX's names, ranges, bins and definitions
+    (CEEX `SCRIPTS/ANALYSIS/Histo.f`, `Variables.f`). The format is CEEX's: a
+    line ` Histogram:<name>`, then per bin `x_low x_high dσ/dx error` in nb
+    per unit of x, then ` Integral = σ in the range`. They are filled with
+    the weights of PHOKHARA's MC-integrand histograms (second run). As for
+    those, each photon multiplicity is averaged over its own trials and the
+    multiplicities are added, so a histogram that covers the whole
+    acceptance integrates to `sigma_MC`. An event-by-event check with 2M
+    random events per scenario, pions and muons, found no bin that differs
+    from CEEX's own fill.
+
 10. **RadioMonteCarLow 2 pion form factor.** For π⁺π⁻ (channel 1), the input
     card's `FF_pion` switch also accepts:
 

@@ -266,3 +266,423 @@ c ----------------------------------------------------------------------
       enddo
       rmcl2_bes3 = nhard.eq.1
       end
+c ======================================================================
+c --- RMCL2 histograms -------------------------------------------------
+c ----------------------------------------------------------------------
+c The observables of the scenario, booked and binned as in CEEX
+c (SCRIPTS/ANALYSIS/Histo.f, Variables.f: same names, ranges, bins and
+c definitions), filled with the weights of PHOKHARA's MC-integrand
+c histograms (second run), and written by rmcl2_histo_end to
+c rmcl2_histograms.dat in CEEX's format: per histogram a line
+c ' Histogram:<name>', then per bin 'x_low x_high dsigma/dx error'
+c [nb per unit of x], then ' Integral = <sigma in range>'. As for
+c PHOKHARA's own histograms, the photon multiplicities n = 0, 1, 2 are
+c averaged over their own number of trials, count(n), and added.
+c ----------------------------------------------------------------------
+      block data rmcl2_hdata
+      integer maxh,maxb
+      parameter (maxh = 18, maxb = 600)
+      double precision hw(maxb,maxh,0:2),hw2(maxb,maxh,0:2)
+      double precision hlo(maxh),hhi(maxh)
+      integer nh,nbin(maxh)
+      character*8 hname(maxh)
+      logical booked
+      common /rmcl2_h/ hw,hw2,hlo,hhi,nh,nbin,booked
+      common /rmcl2_hn/ hname
+      data booked /.false./, nh /0/
+      end
+c ----------------------------------------------------------------------
+c book histogram k: name, range, bins
+      subroutine rmcl2_book(k,name,xlo,xhi,nb)
+      integer k,nb
+      character*(*) name
+      double precision xlo,xhi
+      integer maxh,maxb
+      parameter (maxh = 18, maxb = 600)
+      double precision hw(maxb,maxh,0:2),hw2(maxb,maxh,0:2)
+      double precision hlo(maxh),hhi(maxh)
+      integer nh,nbin(maxh)
+      character*8 hname(maxh)
+      logical booked
+      common /rmcl2_h/ hw,hw2,hlo,hhi,nh,nbin,booked
+      common /rmcl2_hn/ hname
+      hname(k) = name
+      hlo(k) = xlo
+      hhi(k) = xhi
+      nbin(k) = nb
+      nh = max(nh,k)
+      end
+c ----------------------------------------------------------------------
+c the scenario's histograms (CEEX scenario_hist_defs)
+      subroutine rmcl2_histo_book()
+      integer iscen
+      iscen = RMCL2_SCENARIO
+      if (iscen.eq.1) then
+       call rmcl2_book( 1,'mxx',  0.3d0, 7.000000001d-1, 80)
+       call rmcl2_book( 2,'cth+', -0.64d0, 0.64d0, 64)
+       call rmcl2_book( 3,'cth-', -0.64d0, 0.64d0, 64)
+       call rmcl2_book( 4,'thav', 1.d0, 3.14159265358979324d0-1.d0, 50)
+       call rmcl2_book( 5,'xi',   0.d0, 0.25d0, 50)
+       call rmcl2_book( 6,'p+',   0.45d0, 1.d0, 55)
+       call rmcl2_book( 7,'dphi', 0.d0, 0.15d0, 30)
+       call rmcl2_book( 8,'p-',   0.45d0, 1.d0, 55)
+       call rmcl2_book( 9,'p+c',  0.45d0, 1.d0, 55)
+       call rmcl2_book(10,'p-c',  0.45d0, 1.d0, 55)
+      elseif (iscen.eq.2) then
+       call rmcl2_book( 1,'sth+',  50.d0, 130.d0, 80)
+       call rmcl2_book( 2,'sth-',  50.d0, 130.d0, 80)
+       call rmcl2_book( 3,'sp+',  215.d0, 515.d0, 60)
+       call rmcl2_book( 4,'sp-',  215.d0, 515.d0, 60)
+       call rmcl2_book( 5,'spz+',   0.d0, 375.d0, 75)
+       call rmcl2_book( 6,'spz-',   0.d0, 375.d0, 75)
+       call rmcl2_book( 7,'spp+', 200.d0, 500.d0, 60)
+       call rmcl2_book( 8,'spp-', 200.d0, 500.d0, 60)
+       call rmcl2_book( 9,'smxx', 591.d0, 975.d0, 50)
+       call rmcl2_book(10,'sxi',    0.d0,  60.d0, 60)
+       call rmcl2_book(11,'sdphi',  0.d0,  25.d0, 50)
+       call rmcl2_book(12,'sthav', 50.d0, 130.d0, 80)
+       call rmcl2_book(13,'smtrk',  0.d0, 500.d0, 50)
+       call rmcl2_book(14,'sthtgl',165.d0, 180.d0, 60)
+       call rmcl2_book(15,'sthtgs', 0.d0,  15.d0, 60)
+       call rmcl2_book(16,'smxxc',591.d0, 975.d0, 50)
+       call rmcl2_book(17,'smtrkc', 0.d0, 500.d0, 50)
+      elseif (iscen.eq.3) then
+       call rmcl2_book( 1,'lth+',  50.d0, 130.d0, 80)
+       call rmcl2_book( 2,'lth-',  50.d0, 130.d0, 80)
+       call rmcl2_book( 3,'lp+',  140.d0, 515.d0, 75)
+       call rmcl2_book( 4,'lp-',  140.d0, 515.d0, 75)
+       call rmcl2_book( 5,'lpz+',   0.d0, 330.d0, 66)
+       call rmcl2_book( 6,'lpz-',   0.d0, 330.d0, 66)
+       call rmcl2_book( 7,'lpp+', 106.d0, 518.5d0, 75)
+       call rmcl2_book( 8,'lpp-', 106.d0, 518.5d0, 75)
+       call rmcl2_book( 9,'lmxx', 316.d0, 922.d0, 60)
+       call rmcl2_book(10,'lxi',    0.d0,  80.d0, 40)
+       call rmcl2_book(11,'ldphi',  0.d0, 180.d0, 60)
+       call rmcl2_book(12,'lthav', 50.d0, 130.d0, 80)
+       call rmcl2_book(13,'leg',   20.d0, 465.d0, 89)
+       call rmcl2_book(14,'lthg',  50.d0, 130.d0, 80)
+       call rmcl2_book(15,'lmxxg',270.d0,1020.d0, 75)
+       call rmcl2_book(16,'lmtrk',  0.d0, 500.d0, 50)
+       call rmcl2_book(17,'lmxxc',316.d0, 922.d0, 60)
+       call rmcl2_book(18,'lmtrkc', 0.d0, 500.d0, 50)
+      elseif (iscen.eq.4) then
+       call rmcl2_book( 1,'bp+',  1.d3, 5.d3, 100)
+       call rmcl2_book( 2,'bth+', 0.65d0, 2.75d0, 42)
+       call rmcl2_book( 3,'bp-',  1.d3, 5.d3, 100)
+       call rmcl2_book( 4,'bth-', 0.65d0, 2.75d0, 42)
+       call rmcl2_book( 5,'beg',  3.d3, 5.d3, 100)
+       call rmcl2_book( 6,'bthg', 0.6d0, 2.7d0, 42)
+       call rmcl2_book( 7,'bthav',0.52d0, 2.63d0, 50)
+       call rmcl2_book( 8,'bdphi',0.d0, 1.d0, 100)
+       call rmcl2_book( 9,'bxi',  0.d0, 1.d0, 100)
+       call rmcl2_book(10,'bmxx', 0.d0, 6.4d3, 160)
+       call rmcl2_book(11,'bmxxrw',0.d0, 2.4d3, 600)
+       call rmcl2_book(12,'bmxxg',8.d3, 1.d4, 50)
+       call rmcl2_book(13,'bthgg',0.d0, 0.3d0, 60)
+      elseif (iscen.eq.5) then
+       call rmcl2_book( 1,'ecth+', 0.d0, 0.93d0, 31)
+       call rmcl2_book( 2,'ecth-', 0.d0, 0.93d0, 31)
+       call rmcl2_book( 3,'epp+',  3.d2, 2.d3, 85)
+       call rmcl2_book( 4,'epp-',  3.d2, 2.d3, 85)
+       call rmcl2_book( 5,'ep+',   3.d2, 2.d3, 85)
+       call rmcl2_book( 6,'ep-',   3.d2, 2.d3, 85)
+       call rmcl2_book( 7,'eeg',   2.5d1, 2.d3, 79)
+       call rmcl2_book( 8,'edphi', 0.d0, 1.d0, 50)
+       call rmcl2_book( 9,'exi',   0.d0, 2.4d0, 60)
+       call rmcl2_book(10,'emxx',  8.d1, 4.08d3, 100)
+       call rmcl2_book(11,'emxxrw',0.d0, 2.4d3, 600)
+       call rmcl2_book(12,'emxxg', 0.d0, 4.d3, 100)
+       call rmcl2_book(13,'ecthg', 0.d0, 1.d0, 50)
+       call rmcl2_book(14,'ethav', 0.3d0, 2.8d0, 50)
+      endif
+      end
+c ----------------------------------------------------------------------
+c add weight wgt at x to histogram k, multiplicity n: CEEX fill_histogram
+c (x_low <= x < x_high, the last bin closed up to 1e-9 of the range;
+c outside, or NaN, nothing)
+      subroutine rmcl2_hfill(k,x,n,wgt)
+      integer k,n
+      double precision x,wgt
+      integer maxh,maxb
+      parameter (maxh = 18, maxb = 600)
+      double precision hw(maxb,maxh,0:2),hw2(maxb,maxh,0:2)
+      double precision hlo(maxh),hhi(maxh)
+      integer nh,nbin(maxh)
+      logical booked
+      common /rmcl2_h/ hw,hw2,hlo,hhi,nh,nbin,booked
+      integer j
+      double precision dx
+
+      dx = (hhi(k)-hlo(k))/dble(nbin(k))
+      if (x.ge.hhi(k) .and. x.le.hhi(k)+1.d-9*(hhi(k)-hlo(k))) then
+         j = nbin(k)
+      elseif (.not.(x.ge.hlo(k) .and. x.lt.hhi(k))) then
+         return
+      else
+         j = int((x-hlo(k))/(hhi(k)-hlo(k))*nbin(k)) + 1
+         j = min(max(j,1),nbin(k))
+         do while (x.lt.hlo(k)+(j-1)*dx .and. j.gt.1)
+            j = j-1
+         enddo
+         do while (.not.(x.lt.hlo(k)+j*dx) .and. j.lt.nbin(k))
+            j = j+1
+         enddo
+      endif
+      hw(j,k,n)  = hw(j,k,n) + wgt
+      hw2(j,k,n) = hw2(j,k,n) + wgt**2
+      end
+c ----------------------------------------------------------------------
+c invariant mass of particles i (+ j, + l; 0 = none) [GeV]
+      double precision function rmcl2_mass(i,j,l)
+      include 'phokhara_10.0.inc'
+      integer i,j,l,k
+      double precision q(0:3)
+      do k = 0,3
+         q(k) = momenta(i,k)
+         if (j.gt.0) q(k) = q(k) + momenta(j,k)
+         if (l.gt.0) q(k) = q(k) + momenta(l,k)
+      enddo
+      rmcl2_mass = q(0)**2-q(1)**2-q(2)**2-q(3)**2
+      rmcl2_mass = sign(dSqrt(abs(rmcl2_mass)),rmcl2_mass)
+      end
+c ----------------------------------------------------------------------
+c fill the scenario's histograms with the accepted event in momenta,
+c weight wgt, photon multiplicity n (CEEX fill_histo)
+      subroutine rmcl2_histo(n,wgt)
+      include 'phokhara_10.0.inc'
+      integer n
+      double precision wgt
+      integer maxh,maxb
+      parameter (maxh = 18, maxb = 600)
+      double precision hw(maxb,maxh,0:2),hw2(maxb,maxh,0:2)
+      double precision hlo(maxh),hhi(maxh)
+      integer nh,nbin(maxh)
+      logical booked
+      common /rmcl2_h/ hw,hw2,hlo,hhi,nh,nbin,booked
+      double precision rmcl2_th,rmcl2_cth,rmcl2_pabs,rmcl2_pt
+      double precision rmcl2_mass,rmcl2_mxx2
+      logical rmcl2_has_photon
+      integer iscen,ig,itag,k,k2
+      double precision d2r,thp,thm,phip,phim,dphi,xi,thavg,mxx,pp,pm
+      double precision ebm,pp2,pm2,a,m2,mtrk,lo,hi,thmiss,pmiss(3)
+      double precision thg,eg,acg,cgg,emax
+      logical acc
+
+      iscen = RMCL2_SCENARIO
+      if (iscen.lt.1 .or. iscen.gt.5) return
+      if (.not.booked) then
+         call rmcl2_histo_book()
+         booked = .true.
+      endif
+      d2r = 180.d0/pi
+      thp = rmcl2_th(6)
+      thm = rmcl2_th(7)
+      thavg = (thm-thp+pi)/2.d0
+      xi = abs(thp+thm-pi)
+      phip = atan2(momenta(6,2),momenta(6,1))
+      phim = atan2(momenta(7,2),momenta(7,1))
+      dphi = abs(abs(phip-phim)-pi)
+      mxx = rmcl2_mass(6,7,0)
+
+      if (iscen.eq.2 .or. iscen.eq.3) then
+c ---    KLOE tracks (CEEX fill_kloe_tracks)
+         call rmcl2_hfill( 1,thp*d2r,n,wgt)
+         call rmcl2_hfill( 2,thm*d2r,n,wgt)
+         call rmcl2_hfill( 3,rmcl2_pabs(6)*1.d3,n,wgt)
+         call rmcl2_hfill( 4,rmcl2_pabs(7)*1.d3,n,wgt)
+         call rmcl2_hfill( 5,abs(momenta(6,3))*1.d3,n,wgt)
+         call rmcl2_hfill( 6,abs(momenta(7,3))*1.d3,n,wgt)
+         call rmcl2_hfill( 7,rmcl2_pt(6)*1.d3,n,wgt)
+         call rmcl2_hfill( 8,rmcl2_pt(7)*1.d3,n,wgt)
+         call rmcl2_hfill( 9,mxx*1.d3,n,wgt)
+         call rmcl2_hfill(10,xi*d2r,n,wgt)
+         call rmcl2_hfill(11,dphi*d2r,n,wgt)
+         call rmcl2_hfill(12,thavg*d2r,n,wgt)
+c ---    track mass (CEEX get_mtrk, fill_kloe_track_mass)
+         pp2 = rmcl2_pabs(6)**2
+         pm2 = rmcl2_pabs(7)**2
+         a = (momenta(1,0)+momenta(2,0)-dSqrt(
+     &        (momenta(6,1)+momenta(7,1))**2
+     &       +(momenta(6,2)+momenta(7,2))**2
+     &       +(momenta(6,3)+momenta(7,3))**2))**2
+         m2 = a/4.d0-(pp2+pm2)/2.d0+(pp2-pm2)**2/(4.d0*a)
+         mtrk = sign(dSqrt(abs(m2)),m2)*1.d3
+         if (pion.eq.0) then
+            lo = 80.d0
+            hi = 115.d0
+         else
+            lo = 130.d0
+            hi = 220.d0
+         endif
+c        histogram numbers of M_trk, M_xx in the M_trk window, M_trk
+c        for 0.5 < M^2_xx < 0.7: SA 13, 16, 17; LA 16, 17, 18
+         if (iscen.eq.2) then
+            k = 13
+            k2 = 16
+         else
+            k = 16
+            k2 = 17
+         endif
+         call rmcl2_hfill(k,mtrk,n,wgt)
+         if (mtrk.gt.lo .and. mtrk.lt.hi)
+     &      call rmcl2_hfill(k2,mxx*1.d3,n,wgt)
+         if (rmcl2_mxx2().gt.0.5d0 .and. rmcl2_mxx2().lt.0.7d0)
+     &      call rmcl2_hfill(k2+1,mtrk,n,wgt)
+         if (iscen.eq.2) then
+c ---       angle of the missing momentum -(p6+p7) from the e- beam
+            do k = 1,3
+               pmiss(k) = -(momenta(6,k)+momenta(7,k))
+            enddo
+            thmiss = dacos(max(-1.d0,min(1.d0,-pmiss(3)
+     &           /dSqrt(pmiss(1)**2+pmiss(2)**2+pmiss(3)**2))))*d2r
+            call rmcl2_hfill(14,thmiss,n,wgt)
+            call rmcl2_hfill(15,thmiss,n,wgt)
+         else
+c ---       tagged photon: the hardest with 50 < theta < 130 deg and
+c ---       E > 0.02 GeV (CEEX find_itag)
+            itag = 0
+            emax = 0.d0
+            do ig = 3,4
+               if (rmcl2_has_photon(ig)) then
+                  thg = rmcl2_th(ig)*d2r
+                  eg = momenta(ig,0)
+                  if (thg.gt.50.d0.and.thg.lt.130.d0.and.eg.gt.0.02d0)
+     &               then
+                     if (itag.eq.0 .or. eg.gt.emax) then
+                        itag = ig
+                        emax = eg
+                     endif
+                  endif
+               endif
+            enddo
+            if (itag.gt.0) then
+               call rmcl2_hfill(13,momenta(itag,0)*1.d3,n,wgt)
+               call rmcl2_hfill(14,rmcl2_th(itag)*d2r,n,wgt)
+               call rmcl2_hfill(15,rmcl2_mass(6,7,itag)*1.d3,n,wgt)
+            endif
+         endif
+
+      elseif (iscen.eq.1) then
+         ebm = (momenta(1,0)+momenta(2,0))/2.d0
+         pp = rmcl2_pabs(6)/ebm
+         pm = rmcl2_pabs(7)/ebm
+         call rmcl2_hfill( 1,mxx,n,wgt)
+         call rmcl2_hfill( 2,rmcl2_cth(6),n,wgt)
+         call rmcl2_hfill( 3,rmcl2_cth(7),n,wgt)
+         call rmcl2_hfill( 4,thavg,n,wgt)
+         call rmcl2_hfill( 5,xi,n,wgt)
+         call rmcl2_hfill( 6,pp,n,wgt)
+         call rmcl2_hfill( 7,dphi,n,wgt)
+         call rmcl2_hfill( 8,pm,n,wgt)
+         if (pm.gt.0.45d0 .and. pm.lt.0.6d0)
+     &      call rmcl2_hfill( 9,pp,n,wgt)
+         if (pp.gt.0.45d0 .and. pp.lt.0.6d0)
+     &      call rmcl2_hfill(10,pm,n,wgt)
+
+      else
+c ---    B and BES3: gamma^(h), the hardest accepted photon
+         itag = 0
+         emax = 0.d0
+         do ig = 3,4
+            if (rmcl2_has_photon(ig)) then
+               eg = momenta(ig,0)
+               if (iscen.eq.4) then
+                  thg = rmcl2_th(ig)
+                  acc = thg.gt.0.6d0.and.thg.lt.2.7d0.and.eg.gt.3.d0
+               else
+                  acg = abs(rmcl2_cth(ig))
+                  acc = (acg.lt.0.8d0.and.eg.gt.0.025d0)
+     &              .or.(acg.gt.0.86d0.and.acg.lt.0.92d0
+     &                   .and.eg.gt.0.05d0)
+               endif
+               if (acc .and. (itag.eq.0 .or. eg.gt.emax)) then
+                  itag = ig
+                  emax = eg
+               endif
+            endif
+         enddo
+         if (itag.eq.0) return
+         if (iscen.eq.4) then
+            do k = 1,3
+               pmiss(k) = -(momenta(6,k)+momenta(7,k))
+            enddo
+            cgg = (pmiss(1)*momenta(itag,1)+pmiss(2)*momenta(itag,2)
+     &           +pmiss(3)*momenta(itag,3))
+     &         /dSqrt(pmiss(1)**2+pmiss(2)**2+pmiss(3)**2)
+     &         /rmcl2_pabs(itag)
+            call rmcl2_hfill( 1,rmcl2_pabs(6)*1.d3,n,wgt)
+            call rmcl2_hfill( 2,thp,n,wgt)
+            call rmcl2_hfill( 3,rmcl2_pabs(7)*1.d3,n,wgt)
+            call rmcl2_hfill( 4,thm,n,wgt)
+            call rmcl2_hfill( 5,momenta(itag,0)*1.d3,n,wgt)
+            call rmcl2_hfill( 6,rmcl2_th(itag),n,wgt)
+            call rmcl2_hfill( 7,thavg,n,wgt)
+            call rmcl2_hfill( 8,dphi/pi,n,wgt)
+            call rmcl2_hfill( 9,xi/pi,n,wgt)
+            call rmcl2_hfill(10,mxx*1.d3,n,wgt)
+            call rmcl2_hfill(11,mxx*1.d3,n,wgt)
+            call rmcl2_hfill(12,rmcl2_mass(6,7,itag)*1.d3,n,wgt)
+            call rmcl2_hfill(13,dacos(min(1.d0,cgg)),n,wgt)
+         else
+            call rmcl2_hfill( 1,abs(rmcl2_cth(6)),n,wgt)
+            call rmcl2_hfill( 2,abs(rmcl2_cth(7)),n,wgt)
+            call rmcl2_hfill( 3,rmcl2_pt(6)*1.d3,n,wgt)
+            call rmcl2_hfill( 4,rmcl2_pt(7)*1.d3,n,wgt)
+            call rmcl2_hfill( 5,rmcl2_pabs(6)*1.d3,n,wgt)
+            call rmcl2_hfill( 6,rmcl2_pabs(7)*1.d3,n,wgt)
+            call rmcl2_hfill( 7,momenta(itag,0)*1.d3,n,wgt)
+            call rmcl2_hfill( 8,dphi/pi,n,wgt)
+            call rmcl2_hfill( 9,xi,n,wgt)
+            call rmcl2_hfill(10,mxx*1.d3,n,wgt)
+            call rmcl2_hfill(11,mxx*1.d3,n,wgt)
+            call rmcl2_hfill(12,rmcl2_mass(6,7,itag)*1.d3,n,wgt)
+            call rmcl2_hfill(13,abs(rmcl2_cth(itag)),n,wgt)
+            call rmcl2_hfill(14,thavg,n,wgt)
+         endif
+      endif
+      end
+c ----------------------------------------------------------------------
+c write the histograms: per multiplicity n the mean weight over count(n)
+c trials and its error, added over n, divided by the bin width
+      subroutine rmcl2_histo_end()
+      include 'phokhara_10.0.inc'
+      integer maxh,maxb
+      parameter (maxh = 18, maxb = 600)
+      double precision hw(maxb,maxh,0:2),hw2(maxb,maxh,0:2)
+      double precision hlo(maxh),hhi(maxh)
+      integer nh,nbin(maxh)
+      character*8 hname(maxh)
+      logical booked
+      common /rmcl2_h/ hw,hw2,hlo,hhi,nh,nbin,booked
+      common /rmcl2_hn/ hname
+      integer k,j,m
+      double precision dx,h,e2,hm,tot
+
+      if (RMCL2_SCENARIO.lt.1 .or. RMCL2_SCENARIO.gt.5) return
+      if (.not.booked) then
+         call rmcl2_histo_book()
+         booked = .true.
+      endif
+      open(31,file='rmcl2_histograms.dat',status='unknown')
+      do k = 1,nh
+         write(31,'(a)') ' Histogram:'//trim(hname(k))
+         dx = (hhi(k)-hlo(k))/dble(nbin(k))
+         tot = 0.d0
+         do j = 1,nbin(k)
+            h = 0.d0
+            e2 = 0.d0
+            do m = 0,2
+               if (count(m).gt.0.d0) then
+                  hm = hw(j,k,m)/count(m)
+                  h = h + hm
+                  e2 = e2 + abs(hw2(j,k,m)/count(m)-hm**2)/count(m)
+               endif
+            enddo
+            write(31,'(4ES24.15)') hlo(k)+(j-1)*dx, hlo(k)+j*dx,
+     &           h/dx, dSqrt(e2)/dx
+            tot = tot + h
+         enddo
+         write(31,'(a,ES24.15)') ' Integral = ',tot
+      enddo
+      close(31)
+      end
